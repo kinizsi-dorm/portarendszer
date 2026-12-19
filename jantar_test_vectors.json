@@ -1,0 +1,1653 @@
+{
+ "note": "Captured from legacy level-10 logs, 14 and 18 Dec 2026. requests: wire = exact bytes on COM1 (with CC stuffing). replies: wire = exact bytes received. events: 8-byte records with decoded fields (year 2026).",
+ "requests": [
+  {
+   "hdr": "E1",
+   "addr": 1,
+   "payload": "06 02 80 10 00 20",
+   "wire": "CC E1 01 A0 00 06 06 02 80 10 00 20"
+  },
+  {
+   "hdr": "E3",
+   "addr": 1,
+   "payload": "07 60",
+   "wire": "CC E3 01 4D 00 02 07 60"
+  },
+  {
+   "hdr": "E4",
+   "addr": 2,
+   "payload": "06 02 80 10 00 20",
+   "wire": "CC E4 02 A4 00 06 06 02 80 10 00 20"
+  },
+  {
+   "hdr": "E6",
+   "addr": 2,
+   "payload": "07 60",
+   "wire": "CC E6 02 51 00 02 07 60"
+  },
+  {
+   "hdr": "E7",
+   "addr": 3,
+   "payload": "06 02 80 10 00 20",
+   "wire": "CC E7 03 A8 00 06 06 02 80 10 00 20"
+  },
+  {
+   "hdr": "E9",
+   "addr": 3,
+   "payload": "07 60",
+   "wire": "CC E9 03 55 00 02 07 60"
+  },
+  {
+   "hdr": "EB",
+   "addr": 1,
+   "payload": "07 50",
+   "wire": "CC EB 01 45 00 02 07 50"
+  },
+  {
+   "hdr": "EC",
+   "addr": 2,
+   "payload": "08 F2 58 E9",
+   "wire": "CC EC 02 2D 00 04 08 F2 58 E9"
+  },
+  {
+   "hdr": "ED",
+   "addr": 2,
+   "payload": "06 08 2D 78 00 05",
+   "wire": "CC ED 02 AD 00 06 06 08 2D 78 00 05"
+  },
+  {
+   "hdr": "EE",
+   "addr": 2,
+   "payload": "05 08 2D 7C 00 01 01",
+   "wire": "CC EE 02 AF 00 07 05 08 2D 7C 00 01 01"
+  },
+  {
+   "hdr": "E0",
+   "addr": 2,
+   "payload": "08 F2 FA 96",
+   "wire": "CC E0 02 70 00 04 08 F2 FA 96"
+  },
+  {
+   "hdr": "E1",
+   "addr": 2,
+   "payload": "06 08 48 A8 00 05",
+   "wire": "CC E1 02 EC 00 06 06 08 48 A8 00 05"
+  },
+  {
+   "hdr": "E2",
+   "addr": 2,
+   "payload": "05 08 48 AC 00 01 01",
+   "wire": "CC E2 02 EE 00 07 05 08 48 AC 00 01 01"
+  },
+  {
+   "hdr": "E3",
+   "addr": 2,
+   "payload": "08 0A D3 DC",
+   "wire": "CC E3 02 AA 00 04 08 0A D3 DC"
+  },
+  {
+   "hdr": "E4",
+   "addr": 2,
+   "payload": "06 08 02 B8 00 05",
+   "wire": "CC E4 02 B9 00 06 06 08 02 B8 00 05"
+  },
+  {
+   "hdr": "E5",
+   "addr": 2,
+   "payload": "05 08 02 BC 00 01 01",
+   "wire": "CC E5 02 BB 00 07 05 08 02 BC 00 01 01"
+  },
+  {
+   "hdr": "E7",
+   "addr": 2,
+   "payload": "07 50",
+   "wire": "CC E7 02 42 00 02 07 50"
+  },
+  {
+   "hdr": "E8",
+   "addr": 1,
+   "payload": "08 8A 6F F0",
+   "wire": "CC E8 01 DE 00 04 08 8A 6F F0"
+  },
+  {
+   "hdr": "E9",
+   "addr": 1,
+   "payload": "06 08 14 E8 00 05",
+   "wire": "CC E9 01 FF 00 06 06 08 14 E8 00 05"
+  },
+  {
+   "hdr": "EA",
+   "addr": 1,
+   "payload": "05 08 14 EC 00 01 02",
+   "wire": "CC EA 01 02 00 07 05 08 14 EC 00 01 02"
+  },
+  {
+   "hdr": "EC",
+   "addr": 3,
+   "payload": "07 50",
+   "wire": "CC EC 03 48 00 02 07 50"
+  },
+  {
+   "hdr": "EE",
+   "addr": 1,
+   "payload": "07 40",
+   "wire": "CC EE 01 38 00 02 07 40"
+  },
+  {
+   "hdr": "E1",
+   "addr": 2,
+   "payload": "07 40",
+   "wire": "CC E1 02 2C 00 02 07 40"
+  },
+  {
+   "hdr": "E3",
+   "addr": 3,
+   "payload": "07 60",
+   "wire": "CC E3 03 4F 00 02 07 60"
+  },
+  {
+   "hdr": "E5",
+   "addr": 1,
+   "payload": "07 60",
+   "wire": "CC E5 01 4F 00 02 07 60"
+  },
+  {
+   "hdr": "E7",
+   "addr": 2,
+   "payload": "07 60",
+   "wire": "CC E7 02 52 00 02 07 60"
+  },
+  {
+   "hdr": "EB",
+   "addr": 1,
+   "payload": "07 60",
+   "wire": "CC EB 01 55 00 02 07 60"
+  },
+  {
+   "hdr": "ED",
+   "addr": 2,
+   "payload": "07 60",
+   "wire": "CC ED 02 58 00 02 07 60"
+  },
+  {
+   "hdr": "E0",
+   "addr": 3,
+   "payload": "07 60",
+   "wire": "CC E0 03 4C 00 02 07 60"
+  },
+  {
+   "hdr": "E2",
+   "addr": 1,
+   "payload": "07 60",
+   "wire": "CC E2 01 4C 00 02 07 60"
+  },
+  {
+   "hdr": "E4",
+   "addr": 2,
+   "payload": "07 60",
+   "wire": "CC E4 02 4F 00 02 07 60"
+  },
+  {
+   "hdr": "E6",
+   "addr": 3,
+   "payload": "07 60",
+   "wire": "CC E6 03 52 00 02 07 60"
+  },
+  {
+   "hdr": "E8",
+   "addr": 1,
+   "payload": "07 60",
+   "wire": "CC E8 01 52 00 02 07 60"
+  },
+  {
+   "hdr": "EA",
+   "addr": 2,
+   "payload": "07 60",
+   "wire": "CC EA 02 55 00 02 07 60"
+  },
+  {
+   "hdr": "EC",
+   "addr": 3,
+   "payload": "07 60",
+   "wire": "CC EC 03 58 00 02 07 60"
+  },
+  {
+   "hdr": "EE",
+   "addr": 1,
+   "payload": "08 A6 5E 69",
+   "wire": "CC EE 01 68 00 04 08 A6 5E 69"
+  },
+  {
+   "hdr": "E0",
+   "addr": 1,
+   "payload": "06 08 1D 58 00 05",
+   "wire": "CC E0 01 6F 00 06 06 08 1D 58 00 05"
+  },
+  {
+   "hdr": "E1",
+   "addr": 1,
+   "payload": "05 08 1D 5C 00 01 01",
+   "wire": "CC E1 01 71 00 07 05 08 1D 5C 00 01 01"
+  },
+  {
+   "hdr": "EB",
+   "addr": 1,
+   "payload": "08 F2 8D 69",
+   "wire": "CC EB 01 E0 00 04 08 F2 8D 69"
+  },
+  {
+   "hdr": "EC",
+   "addr": 1,
+   "payload": "06 08 36 A8 00 05",
+   "wire": "CC EC 01 E4 00 06 06 08 36 A8 00 05"
+  },
+  {
+   "hdr": "ED",
+   "addr": 1,
+   "payload": "05 08 36 AC 00 01 01",
+   "wire": "CC ED 01 E6 00 07 05 08 36 AC 00 01 01"
+  },
+  {
+   "hdr": "E5",
+   "addr": 1,
+   "payload": "08 F2 1A E6",
+   "wire": "CC E5 01 E4 00 04 08 F2 1A E6"
+  },
+  {
+   "hdr": "E6",
+   "addr": 1,
+   "payload": "06 08 22 80 00 05",
+   "wire": "CC E6 01 A2 00 06 06 08 22 80 00 05"
+  },
+  {
+   "hdr": "E7",
+   "addr": 1,
+   "payload": "05 08 22 84 00 01 01",
+   "wire": "CC E7 01 A4 00 07 05 08 22 84 00 01 01"
+  },
+  {
+   "hdr": "E5",
+   "addr": 1,
+   "payload": "08 F2 E1 2B",
+   "wire": "CC E5 01 F0 00 04 08 F2 E1 2B"
+  },
+  {
+   "hdr": "E6",
+   "addr": 1,
+   "payload": "06 08 44 E8 00 05",
+   "wire": "CC E6 01 2C 00 06 06 08 44 E8 00 05"
+  },
+  {
+   "hdr": "E7",
+   "addr": 1,
+   "payload": "05 08 44 EC 00 01 02",
+   "wire": "CC E7 01 2F 00 07 05 08 44 EC 00 01 02"
+  },
+  {
+   "hdr": "E1",
+   "addr": 1,
+   "payload": "05 02 80 40 00 02 01 08",
+   "wire": "CC E1 01 BC 00 08 05 02 80 40 00 02 01 08"
+  },
+  {
+   "hdr": "E2",
+   "addr": 1,
+   "payload": "05 02 80 40 00 02 02 08",
+   "wire": "CC E2 01 BE 00 08 05 02 80 40 00 02 02 08"
+  },
+  {
+   "hdr": "E3",
+   "addr": 2,
+   "payload": "05 02 80 40 00 02 01 08",
+   "wire": "CC E3 02 BF 00 08 05 02 80 40 00 02 01 08"
+  },
+  {
+   "hdr": "E4",
+   "addr": 2,
+   "payload": "05 02 80 40 00 02 02 08",
+   "wire": "CC E4 02 C1 00 08 05 02 80 40 00 02 02 08"
+  },
+  {
+   "hdr": "E5",
+   "addr": 2,
+   "payload": "05 02 80 40 00 02 03 08",
+   "wire": "CC E5 02 C3 00 08 05 02 80 40 00 02 03 08"
+  },
+  {
+   "hdr": "E6",
+   "addr": 2,
+   "payload": "05 02 80 40 00 02 04 08",
+   "wire": "CC E6 02 C5 00 08 05 02 80 40 00 02 04 08"
+  },
+  {
+   "hdr": "E7",
+   "addr": 2,
+   "payload": "05 02 80 40 00 02 01 07",
+   "wire": "CC E7 02 C2 00 08 05 02 80 40 00 02 01 07"
+  },
+  {
+   "hdr": "E8",
+   "addr": 2,
+   "payload": "05 02 80 40 00 02 02 07",
+   "wire": "CC E8 02 C4 00 08 05 02 80 40 00 02 02 07"
+  },
+  {
+   "hdr": "E9",
+   "addr": 2,
+   "payload": "05 02 80 40 00 02 03 07",
+   "wire": "CC E9 02 C6 00 08 05 02 80 40 00 02 03 07"
+  },
+  {
+   "hdr": "EA",
+   "addr": 2,
+   "payload": "05 02 80 40 00 02 04 07",
+   "wire": "CC EA 02 C8 00 08 05 02 80 40 00 02 04 07"
+  },
+  {
+   "hdr": "EB",
+   "addr": 1,
+   "payload": "05 02 80 40 00 02 01 07",
+   "wire": "CC EB 01 C5 00 08 05 02 80 40 00 02 01 07"
+  },
+  {
+   "hdr": "EC",
+   "addr": 1,
+   "payload": "05 02 80 40 00 02 02 07",
+   "wire": "CC EC 01 C7 00 08 05 02 80 40 00 02 02 07"
+  },
+  {
+   "hdr": "ED",
+   "addr": 1,
+   "payload": "03 03",
+   "wire": "CC ED 01 F6 00 02 03 03"
+  },
+  {
+   "hdr": "EE",
+   "addr": 1,
+   "payload": "03 01",
+   "wire": "CC EE 01 F5 00 02 03 01"
+  },
+  {
+   "hdr": "E0",
+   "addr": 1,
+   "payload": "03 02",
+   "wire": "CC E0 01 E8 00 02 03 02"
+  },
+  {
+   "hdr": "E1",
+   "addr": 1,
+   "payload": "03 04",
+   "wire": "CC E1 01 EB 00 02 03 04"
+  },
+  {
+   "hdr": "E2",
+   "addr": 1,
+   "payload": "03 06",
+   "wire": "CC E2 01 EE 00 02 03 06"
+  },
+  {
+   "hdr": "E3",
+   "addr": 1,
+   "payload": "03 07",
+   "wire": "CC E3 01 F0 00 02 03 07"
+  },
+  {
+   "hdr": "E4",
+   "addr": 1,
+   "payload": "03 08",
+   "wire": "CC E4 01 F2 00 02 03 08"
+  },
+  {
+   "hdr": "E5",
+   "addr": 1,
+   "payload": "03 09",
+   "wire": "CC E5 01 F4 00 02 03 09"
+  },
+  {
+   "hdr": "E6",
+   "addr": 1,
+   "payload": "05 02 00 01 00 9F 1D 00 00 00 00 01 00 01 00 00 01 18 01 11 00 00 BC 00 00 FF 00 00 0F 00 00 03 0A 02 FF 55 AA 00 FF 00 00 00 00 FF FF FF FF FF FF FF FF 00 00 00 14 00 04 00 04 00 50 00 00 00 C8 00 64 02 58 00 00 00 3C 00 00 00 00 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 07 00 10 00 01 00 07 00 20 00 02 00 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF",
+   "wire": "CC E6 01 6E 00 A5 05 02 00 01 00 9F 1D 00 00 00 00 01 00 01 00 00 01 18 01 11 00 00 BC 00 00 FF 00 00 0F 00 00 03 0A 02 FF 55 AA 00 FF 00 00 00 00 FF FF FF FF FF FF FF FF 00 00 00 14 00 04 00 04 00 50 00 00 00 C8 00 64 02 58 00 00 00 3C 00 00 00 00 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 07 00 10 00 01 00 07 00 20 00 02 00 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF"
+  },
+  {
+   "hdr": "E7",
+   "addr": 1,
+   "payload": "05 01 40 00 00 15 01 00 01 02 00 01 0B 02 00 01 02 00 01 0A 04 00 01 02 00 01 0B",
+   "wire": "CC E7 01 91 00 1B 05 01 40 00 00 15 01 00 01 02 00 01 0B 02 00 01 02 00 01 0A 04 00 01 02 00 01 0B"
+  },
+  {
+   "hdr": "E8",
+   "addr": 1,
+   "payload": "06 02 80 10 00 20",
+   "wire": "CC E8 01 A7 00 06 06 02 80 10 00 20"
+  },
+  {
+   "hdr": "E9",
+   "addr": 1,
+   "payload": "06 02 00 A2 00 1E",
+   "wire": "CC E9 01 B8 00 06 06 02 00 A2 00 1E"
+  },
+  {
+   "hdr": "EB",
+   "addr": 1,
+   "payload": "05 01 00 08 00 60 00 00 05 9F 00 FF 00 00 00 00 05 9F 00 FF 00 00 00 00 05 9F 00 FF 00 00 00 00 05 9F 00 FF 00 00 00 00 01 C2 00 F8 00 00 01 C2 01 FE 00 F8 00 00 03 DE 05 64 00 FF 00 00 00 00 05 9F 00 FF 00 00 03 0C 03 48 00 F8 00 00 00 00 05 A0 00 00 00 00 00 00 05 9F 00 FF 00 00 01 FE 03 DE 00 FF 00 00",
+   "wire": "CC EB 01 26 00 66 05 01 00 08 00 60 00 00 05 9F 00 FF 00 00 00 00 05 9F 00 FF 00 00 00 00 05 9F 00 FF 00 00 00 00 05 9F 00 FF 00 00 00 00 01 C2 00 F8 00 00 01 C2 01 FE 00 F8 00 00 03 DE 05 64 00 FF 00 00 00 00 05 9F 00 FF 00 00 03 0C 03 48 00 F8 00 00 00 00 05 A0 00 00 00 00 00 00 05 9F 00 FF 00 00 01 FE 03 DE 00 FF 00 00"
+  },
+  {
+   "hdr": "EC",
+   "addr": 1,
+   "payload": "05 01 00 68 00 18 01 FE 03 DE 00 FE 00 00 01 A4 03 FC 00 FC 00 00 03 A2 03 DE 00 F8 00 00",
+   "wire": "CC EC 01 8D 00 1E 05 01 00 68 00 18 01 FE 03 DE 00 FE 00 00 01 A4 03 FC 00 FC 00 00 03 A2 03 DE 00 F8 00 00"
+  },
+  {
+   "hdr": "ED",
+   "addr": 1,
+   "payload": "05 03 80 01 00 10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "wire": "CC ED 01 9D 00 16 05 03 80 01 00 10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  },
+  {
+   "hdr": "EE",
+   "addr": 1,
+   "payload": "05 02 40 00 00 60 21 02 00 00 00 14 00 00 00 00 00 45 44 00 00 00 00 00 00 00 00 00 C8 06 00 00 00 00 00 00 00 11 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 FF FF 00 00 00 00 00 00 00 00 22 22 01 00 14 00 00 00 00 00 00 42 45 44 00 00 00 00 00 00 00 00 00 C8 06 00 00 00 00 00 00 00 11",
+   "wire": "CC EE 01 9C 00 66 05 02 40 00 00 60 21 02 00 00 00 14 00 00 00 00 00 45 44 00 00 00 00 00 00 00 00 00 C8 06 00 00 00 00 00 00 00 11 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 FF FF 00 00 00 00 00 00 00 00 22 22 01 00 14 00 00 00 00 00 00 42 45 44 00 00 00 00 00 00 00 00 00 C8 06 00 00 00 00 00 00 00 11"
+  },
+  {
+   "hdr": "E0",
+   "addr": 1,
+   "payload": "05 02 40 60 00 60 24 00 00 00 00 00 00 00 00 00 00 00 62 00 00 00 00 00 00 00 00 FF FF 00 00 00 00 00 00 00 00 11 23 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 45 44 00 00 00 00 00 00 00 00 FF FF 00 00 00 00 00 00 00 00 22",
+   "wire": "CC E0 01 AF 00 66 05 02 40 60 00 60 24 00 00 00 00 00 00 00 00 00 00 00 62 00 00 00 00 00 00 00 00 FF FF 00 00 00 00 00 00 00 00 11 23 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 45 44 00 00 00 00 00 00 00 00 FF FF 00 00 00 00 00 00 00 00 22"
+  },
+  {
+   "hdr": "E1",
+   "addr": 1,
+   "payload": "05 02 40 C0 00 60 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "wire": "CC E1 01 AF 00 66 05 02 40 C0 00 60 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  },
+  {
+   "hdr": "E2",
+   "addr": 1,
+   "payload": "05 02 41 20 00 60 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "wire": "CC E2 01 11 00 66 05 02 41 20 00 60 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  },
+  {
+   "hdr": "E3",
+   "addr": 1,
+   "payload": "05 02 41 80 00 60 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "wire": "CC E3 01 72 00 66 05 02 41 80 00 60 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  },
+  {
+   "hdr": "E4",
+   "addr": 1,
+   "payload": "05 02 41 E0 00 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "wire": "CC E4 01 53 00 26 05 02 41 E0 00 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  },
+  {
+   "hdr": "E5",
+   "addr": 1,
+   "payload": "05 01 80 00 00 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "wire": "CC E5 01 F0 00 45 05 01 80 00 00 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  },
+  {
+   "hdr": "E6",
+   "addr": 1,
+   "payload": "04 33 1A 0C 0E 12 2F 23 01",
+   "wire": "CC E6 01 C0 00 09 04 33 1A 0C 0E 12 2F 23 01"
+  },
+  {
+   "hdr": "E7",
+   "addr": 1,
+   "payload": "05 02 C0 00 00 5E 56 61 73 61 72 6E 61 70 00 48 65 74 66 6F 00 4B 65 64 64 00 53 7A 65 72 64 61 00 43 73 75 74 6F 72 74 6F 6B 00 50 65 6E 74 65 6B 00 53 7A 6F 6D 62 61 74 00 00 4A 61 6E 74 61 72 00 00 00 00 00 00 52 65 67 69 73 7A 74 72 61 6C 74 00 54 69 72 61 6E 00 00 49 73 6D 65 72 65 74 6C 65 6E",
+   "wire": "CC E7 01 AA 00 64 05 02 C0 00 00 5E 56 61 73 61 72 6E 61 70 00 48 65 74 66 6F 00 4B 65 64 64 00 53 7A 65 72 64 61 00 43 73 75 74 6F 72 74 6F 6B 00 50 65 6E 74 65 6B 00 53 7A 6F 6D 62 61 74 00 00 4A 61 6E 74 61 72 00 00 00 00 00 00 52 65 67 69 73 7A 74 72 61 6C 74 00 54 69 72 61 6E 00 00 49 73 6D 65 72 65 74 6C 65 6E"
+  },
+  {
+   "hdr": "E8",
+   "addr": 1,
+   "payload": "05 02 C0 5E 00 5E 20 6B 61 72 74 79 61 00 00 00 00 55 7A 6C 65 74 69 00 4D 61 67 61 6E 00 3F 3F 3F 00 49 6E 66 6F 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "wire": "CC E8 01 88 00 64 05 02 C0 5E 00 5E 20 6B 61 72 74 79 61 00 00 00 00 55 7A 6C 65 74 69 00 4D 61 67 61 6E 00 3F 3F 3F 00 49 6E 66 6F 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 00 3F 3F 3F 00 3F 3F 3F 00 3F 3F 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  },
+  {
+   "hdr": "E9",
+   "addr": 1,
+   "payload": "05 02 C0 BC 00 08 00 00 00 00 00 00 00 00",
+   "wire": "CC E9 01 83 00 0E 05 02 C0 BC 00 08 00 00 00 00 00 00 00 00"
+  },
+  {
+   "hdr": "EA",
+   "addr": 1,
+   "payload": "05 02 80 40 00 02 01 0F",
+   "wire": "CC EA 01 CC CC 00 08 05 02 80 40 00 02 01 0F"
+  },
+  {
+   "hdr": "EB",
+   "addr": 2,
+   "payload": "03 03",
+   "wire": "CC EB 02 F5 00 02 03 03"
+  },
+  {
+   "hdr": "EC",
+   "addr": 2,
+   "payload": "03 01",
+   "wire": "CC EC 02 F4 00 02 03 01"
+  },
+  {
+   "hdr": "ED",
+   "addr": 2,
+   "payload": "03 02",
+   "wire": "CC ED 02 F6 00 02 03 02"
+  },
+  {
+   "hdr": "EE",
+   "addr": 2,
+   "payload": "03 04",
+   "wire": "CC EE 02 F9 00 02 03 04"
+  },
+  {
+   "hdr": "E0",
+   "addr": 2,
+   "payload": "03 06",
+   "wire": "CC E0 02 ED 00 02 03 06"
+  },
+  {
+   "hdr": "E1",
+   "addr": 2,
+   "payload": "03 07",
+   "wire": "CC E1 02 EF 00 02 03 07"
+  },
+  {
+   "hdr": "E2",
+   "addr": 2,
+   "payload": "03 08",
+   "wire": "CC E2 02 F1 00 02 03 08"
+  },
+  {
+   "hdr": "E3",
+   "addr": 2,
+   "payload": "03 09",
+   "wire": "CC E3 02 F3 00 02 03 09"
+  },
+  {
+   "hdr": "E4",
+   "addr": 2,
+   "payload": "05 02 00 01 00 9F 1D 00 00 00 00 01 00 02 00 00 01 18 01 11 00 00 BC 00 00 FF 00 00 FF 00 00 03 0A 02 FF 55 AA 00 FF 00 00 00 00 FF FF FF FF FF FF FF FF 00 00 00 14 00 04 00 04 00 50 00 00 00 C8 00 64 02 58 00 00 00 3C 00 00 00 00 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 07 00 20 00 01 00 07 48 10 00 02 00 07 00 20 00 04 00 07 00 20 00 08 00 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF",
+   "wire": "CC E4 02 0C 00 A5 05 02 00 01 00 9F 1D 00 00 00 00 01 00 02 00 00 01 18 01 11 00 00 BC 00 00 FF 00 00 FF 00 00 03 0A 02 FF 55 AA 00 FF 00 00 00 00 FF FF FF FF FF FF FF FF 00 00 00 14 00 04 00 04 00 50 00 00 00 C8 00 64 02 58 00 00 00 3C 00 00 00 00 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 07 00 20 00 01 00 07 48 10 00 02 00 07 00 20 00 04 00 07 00 20 00 08 00 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF"
+  },
+  {
+   "hdr": "E5",
+   "addr": 2,
+   "payload": "05 01 40 00 00 15 01 00 01 04 00 01 0B 02 00 01 04 00 01 0A 03 00 01 02 00 01 0B",
+   "wire": "CC E5 02 93 00 1B 05 01 40 00 00 15 01 00 01 04 00 01 0B 02 00 01 04 00 01 0A 03 00 01 02 00 01 0B"
+  },
+  {
+   "hdr": "E6",
+   "addr": 2,
+   "payload": "06 02 80 10 00 20",
+   "wire": "CC E6 02 A6 00 06 06 02 80 10 00 20"
+  },
+  {
+   "hdr": "E7",
+   "addr": 2,
+   "payload": "06 02 00 A2 00 1E",
+   "wire": "CC E7 02 B7 00 06 06 02 00 A2 00 1E"
+  },
+  {
+   "hdr": "E6",
+   "addr": 1,
+   "payload": "06 08 0C C0 00 05",
+   "wire": "CC E6 01 CC CC 00 06 06 08 0C C0 00 05"
+  },
+  {
+   "hdr": "E1",
+   "addr": 1,
+   "payload": "05 08 17 BC 00 01 02",
+   "wire": "CC E1 01 CC CC 00 07 05 08 17 BC 00 01 02"
+  },
+  {
+   "hdr": "E8",
+   "addr": 1,
+   "payload": "08 30 CC 61",
+   "wire": "CC E8 01 52 00 04 08 30 CC CC 61"
+  },
+  {
+   "hdr": "EE",
+   "addr": 2,
+   "payload": "05 02 80 40 00 02 04 07",
+   "wire": "CC EE 02 CC CC 00 08 05 02 80 40 00 02 04 07"
+  },
+  {
+   "hdr": "EE",
+   "addr": 2,
+   "payload": "05 08 3D CC 00 01 81",
+   "wire": "CC EE 02 8F 00 07 05 08 3D CC CC 00 01 81"
+  },
+  {
+   "hdr": "E8",
+   "addr": 2,
+   "payload": "05 08 18 34 00 01 81",
+   "wire": "CC E8 02 CC CC 00 07 05 08 18 34 00 01 81"
+  }
+ ],
+ "replies": [
+  {
+   "request_payload": "06 02 80 10 00 20",
+   "wire": "E8 01 3A 20 FC 00 00 00 00 00 00 07 00 00 63 A5 79 E0 07 02 50 4F 50 37 06 0C 00 0A D3 DC 01 07 B5 FF 00 00",
+   "data": "FC 00 00 00 00 00 00 07 00 00 63 A5 79 E0 07 02 50 4F 50 37 06 0C 00 0A D3 DC 01 07 B5 FF 00 00"
+  },
+  {
+   "request_payload": "06 02 00 A2 00 1E",
+   "wire": "E9 01 56 1E 5D F0 4F A7 70 2A F7 89 1A 77 55 AA 1B CC 04 A9 97 CA 54 8F 77 71 89 BA 15 DE 6D 27 19 A8",
+   "data": "5D F0 4F A7 70 2A F7 89 1A 77 55 AA 1B CC 04 A9 97 CA 54 8F 77 71 89 BA 15 DE 6D 27 19 A8"
+  },
+  {
+   "request_payload": "06 02 80 10 00 20",
+   "wire": "E6 02 15 20 FC 00 00 00 00 00 00 07 05 06 63 A5 7C 60 07 02 50 4F 50 37 06 0C 00 F2 E1 2B 01 0D B7 FF 00 00",
+   "data": "FC 00 00 00 00 00 00 07 05 06 63 A5 7C 60 07 02 50 4F 50 37 06 0C 00 F2 E1 2B 01 0D B7 FF 00 00"
+  },
+  {
+   "request_payload": "06 02 00 A2 00 1E",
+   "wire": "E7 02 B5 1E 7F DC 6C 22 1A 43 C5 42 4E 97 DC 47 82 96 2F C8 BD 5C CF 46 6D 77 E0 96 50 1E C7 7B AD 4E",
+   "data": "7F DC 6C 22 1A 43 C5 42 4E 97 DC 47 82 96 2F C8 BD 5C CF 46 6D 77 E0 96 50 1E C7 7B AD 4E"
+  },
+  {
+   "request_payload": "06 02 80 10 00 20",
+   "wire": "E4 03 6A 20 FC 00 00 00 00 00 00 01 32 9C 63 A5 7E E0 01 02 52 45 47 37 06 0C 00 4A 00 B0 01 00 BC 38 00 00",
+   "data": "FC 00 00 00 00 00 00 01 32 9C 63 A5 7E E0 01 02 52 45 47 37 06 0C 00 4A 00 B0 01 00 BC 38 00 00"
+  },
+  {
+   "request_payload": "06 02 00 A2 00 1E",
+   "wire": "E5 03 0A 1E FF 00 07 D0 07 FF 00 00 C4 E9 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 76",
+   "data": "FF 00 07 D0 07 FF 00 00 C4 E9 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 76"
+  },
+  {
+   "request_payload": "08 00 00 05",
+   "wire": "E1 03 3B 03 08 00 30",
+   "data": "08 00 30"
+  },
+  {
+   "request_payload": "08 F2 10 80",
+   "wire": "E2 03 44 03 08 21 18",
+   "data": "08 21 18"
+  },
+  {
+   "request_payload": "06 08 00 30 00 04",
+   "wire": "E3 03 0A 04 00 00 05 01",
+   "data": "00 00 05 01"
+  },
+  {
+   "request_payload": "06 08 21 18 00 05",
+   "wire": "E4 03 09 05 F2 10 80 02 80",
+   "data": "F2 10 80 02 80"
+  },
+  {
+   "request_payload": "06 08 21 18 00 04",
+   "wire": "E6 03 87 04 F2 10 80 01",
+   "data": "F2 10 80 01"
+  },
+  {
+   "request_payload": "08 00 00 05",
+   "wire": "E7 02 3B 03 08 00 30",
+   "data": "08 00 30"
+  },
+  {
+   "request_payload": "08 F2 10 80",
+   "wire": "E8 02 5C 03 08 21 30",
+   "data": "08 21 30"
+  },
+  {
+   "request_payload": "06 08 00 30 00 04",
+   "wire": "E9 02 0A 04 00 00 05 01",
+   "data": "00 00 05 01"
+  },
+  {
+   "request_payload": "06 08 21 30 00 05",
+   "wire": "EA 02 09 05 F2 10 80 02 80",
+   "data": "F2 10 80 02 80"
+  },
+  {
+   "request_payload": "06 08 21 30 00 04",
+   "wire": "EC 02 87 04 F2 10 80 01",
+   "data": "F2 10 80 01"
+  },
+  {
+   "request_payload": "08 00 00 05",
+   "wire": "ED 01 3B 03 08 00 30",
+   "data": "08 00 30"
+  },
+  {
+   "request_payload": "08 F2 10 80",
+   "wire": "EE 01 5C 03 08 21 30",
+   "data": "08 21 30"
+  },
+  {
+   "request_payload": "06 08 00 30 00 04",
+   "wire": "E0 01 0A 04 00 00 05 01",
+   "data": "00 00 05 01"
+  },
+  {
+   "request_payload": "06 08 21 30 00 05",
+   "wire": "E1 01 09 05 F2 10 80 02 80",
+   "data": "F2 10 80 02 80"
+  },
+  {
+   "request_payload": "06 08 21 30 00 04",
+   "wire": "E3 01 87 04 F2 10 80 01",
+   "data": "F2 10 80 01"
+  },
+  {
+   "request_payload": "08 00 00 05",
+   "wire": "E4 03 3B 03 08 00 30",
+   "data": "08 00 30"
+  },
+  {
+   "request_payload": "08 8A DB F9",
+   "wire": "E5 03 92 03 08 17 70",
+   "data": "08 17 70"
+  },
+  {
+   "request_payload": "06 08 00 30 00 04",
+   "wire": "E6 03 0A 04 00 00 05 01",
+   "data": "00 00 05 01"
+  },
+  {
+   "request_payload": "06 08 17 70 00 05",
+   "wire": "E7 03 E5 05 8A DB F9 02 80",
+   "data": "8A DB F9 02 80"
+  },
+  {
+   "request_payload": "06 08 17 70 00 04",
+   "wire": "E9 03 63 04 8A DB F9 01",
+   "data": "8A DB F9 01"
+  },
+  {
+   "request_payload": "08 00 00 05",
+   "wire": "EA 02 3B 03 08 00 30",
+   "data": "08 00 30"
+  },
+  {
+   "request_payload": "08 8A DB F9",
+   "wire": "EB 02 AA 03 08 17 88",
+   "data": "08 17 88"
+  },
+  {
+   "request_payload": "06 08 00 30 00 04",
+   "wire": "EC 02 0A 04 00 00 05 01",
+   "data": "00 00 05 01"
+  },
+  {
+   "request_payload": "06 08 17 88 00 05",
+   "wire": "ED 02 E5 05 8A DB F9 02 80",
+   "data": "8A DB F9 02 80"
+  },
+  {
+   "request_payload": "06 08 17 88 00 04",
+   "wire": "E0 02 63 04 8A DB F9 01",
+   "data": "8A DB F9 01"
+  },
+  {
+   "request_payload": "08 00 00 05",
+   "wire": "E1 01 3B 03 08 00 30",
+   "data": "08 00 30"
+  },
+  {
+   "request_payload": "08 8A DB F9",
+   "wire": "E2 01 AA 03 08 17 88",
+   "data": "08 17 88"
+  },
+  {
+   "request_payload": "06 08 00 30 00 04",
+   "wire": "E3 01 0A 04 00 00 05 01",
+   "data": "00 00 05 01"
+  },
+  {
+   "request_payload": "06 08 17 88 00 05",
+   "wire": "E4 01 E5 05 8A DB F9 02 80",
+   "data": "8A DB F9 02 80"
+  },
+  {
+   "request_payload": "06 08 17 88 00 04",
+   "wire": "E6 01 63 04 8A DB F9 01",
+   "data": "8A DB F9 01"
+  },
+  {
+   "request_payload": "08 00 00 11",
+   "wire": "E7 03 53 03 08 00 48",
+   "data": "08 00 48"
+  },
+  {
+   "request_payload": "08 8A DB F9",
+   "wire": "E8 03 92 03 08 17 70",
+   "data": "08 17 70"
+  },
+  {
+   "request_payload": "06 08 00 48 00 04",
+   "wire": "E9 03 17 04 00 00 11 02",
+   "data": "00 00 11 02"
+  },
+  {
+   "request_payload": "06 08 17 70 00 05",
+   "wire": "EA 03 E4 05 8A DB F9 01 80",
+   "data": "8A DB F9 01 80"
+  },
+  {
+   "request_payload": "06 08 17 70 00 04",
+   "wire": "EC 03 64 04 8A DB F9 02",
+   "data": "8A DB F9 02"
+  },
+  {
+   "request_payload": "08 00 00 11",
+   "wire": "ED 02 53 03 08 00 48",
+   "data": "08 00 48"
+  },
+  {
+   "request_payload": "08 8A DB F9",
+   "wire": "EE 02 AA 03 08 17 88",
+   "data": "08 17 88"
+  },
+  {
+   "request_payload": "06 08 00 48 00 04",
+   "wire": "E0 02 17 04 00 00 11 02",
+   "data": "00 00 11 02"
+  },
+  {
+   "request_payload": "06 08 17 88 00 05",
+   "wire": "E1 02 E6 05 8A DB F9 01 82",
+   "data": "8A DB F9 01 82"
+  },
+  {
+   "request_payload": "06 08 17 88 00 04",
+   "wire": "E3 02 64 04 8A DB F9 02",
+   "data": "8A DB F9 02"
+  },
+  {
+   "request_payload": "08 00 00 11",
+   "wire": "E4 01 53 03 08 00 48",
+   "data": "08 00 48"
+  },
+  {
+   "request_payload": "08 8A DB F9",
+   "wire": "E5 01 AA 03 08 17 88",
+   "data": "08 17 88"
+  },
+  {
+   "request_payload": "06 08 00 48 00 04",
+   "wire": "E6 01 17 04 00 00 11 02",
+   "data": "00 00 11 02"
+  },
+  {
+   "request_payload": "06 08 17 88 00 05",
+   "wire": "E7 01 E6 05 8A DB F9 01 82",
+   "data": "8A DB F9 01 82"
+  },
+  {
+   "request_payload": "06 08 17 88 00 04",
+   "wire": "E9 01 64 04 8A DB F9 02",
+   "data": "8A DB F9 02"
+  },
+  {
+   "request_payload": "08 00 00 05",
+   "wire": "EA 03 3B 03 08 00 30",
+   "data": "08 00 30"
+  },
+  {
+   "request_payload": "08 8A DB F9",
+   "wire": "EB 03 92 03 08 17 70",
+   "data": "08 17 70"
+  },
+  {
+   "request_payload": "06 08 00 30 00 04",
+   "wire": "EC 03 0A 04 00 00 05 01",
+   "data": "00 00 05 01"
+  },
+  {
+   "request_payload": "06 08 17 70 00 05",
+   "wire": "ED 03 E5 05 8A DB F9 02 80",
+   "data": "8A DB F9 02 80"
+  },
+  {
+   "request_payload": "06 08 17 70 00 04",
+   "wire": "E0 03 63 04 8A DB F9 01",
+   "data": "8A DB F9 01"
+  },
+  {
+   "request_payload": "08 00 00 05",
+   "wire": "E1 02 3B 03 08 00 30",
+   "data": "08 00 30"
+  },
+  {
+   "request_payload": "08 8A DB F9",
+   "wire": "E2 02 AA 03 08 17 88",
+   "data": "08 17 88"
+  },
+  {
+   "request_payload": "06 08 00 30 00 04",
+   "wire": "E3 02 0A 04 00 00 05 01",
+   "data": "00 00 05 01"
+  },
+  {
+   "request_payload": "06 08 17 88 00 05",
+   "wire": "E4 02 E5 05 8A DB F9 02 80",
+   "data": "8A DB F9 02 80"
+  }
+ ],
+ "events": [
+  {
+   "controller": 1,
+   "record": "64 A0 FA 62 02 F2 70 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 31,
+   "second": 19,
+   "reader": 2,
+   "code": 2,
+   "card": 15888415
+  },
+  {
+   "controller": 1,
+   "record": "64 A0 FB 02 02 F2 D2 8B",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 31,
+   "second": 24,
+   "reader": 2,
+   "code": 2,
+   "card": 15913611
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 0A C1 01 F2 22 CB",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 33,
+   "second": 22,
+   "reader": 1,
+   "code": 1,
+   "card": 15868619
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 1A 21 01 F2 05 13",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 35,
+   "second": 17,
+   "reader": 1,
+   "code": 1,
+   "card": 15861011
+  },
+  {
+   "controller": 2,
+   "record": "64 A0 EA 41 02 F2 7F FE",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 29,
+   "second": 18,
+   "reader": 1,
+   "code": 2,
+   "card": 15892478
+  },
+  {
+   "controller": 2,
+   "record": "64 A0 EA 81 02 F2 A0 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 29,
+   "second": 20,
+   "reader": 1,
+   "code": 2,
+   "card": 15900703
+  },
+  {
+   "controller": 2,
+   "record": "64 A0 EF 22 01 26 4B 71",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 29,
+   "second": 57,
+   "reader": 2,
+   "code": 1,
+   "card": 2509681
+  },
+  {
+   "controller": 2,
+   "record": "64 A0 F5 C1 02 F2 A0 87",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 30,
+   "second": 46,
+   "reader": 1,
+   "code": 2,
+   "card": 15900807
+  },
+  {
+   "controller": 2,
+   "record": "64 A0 FF 21 02 F2 80 4E",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 31,
+   "second": 57,
+   "reader": 1,
+   "code": 2,
+   "card": 15892558
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 0B 01 02 30 CC 61",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 33,
+   "second": 24,
+   "reader": 1,
+   "code": 2,
+   "card": 3198049
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 19 A2 01 A4 A1 2D",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 35,
+   "second": 13,
+   "reader": 2,
+   "code": 1,
+   "card": 10789165
+  },
+  {
+   "controller": 3,
+   "record": "64 A1 20 41 0D F2 10 80",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 36,
+   "second": 2,
+   "reader": 1,
+   "code": 13,
+   "card": 15863936
+  },
+  {
+   "controller": 3,
+   "record": "64 A1 22 21 03 F2 5C 8D",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 36,
+   "second": 17,
+   "reader": 1,
+   "code": 3,
+   "card": 15883405
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 23 82 01 30 46 E8",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 36,
+   "second": 28,
+   "reader": 2,
+   "code": 1,
+   "card": 3163880
+  },
+  {
+   "controller": 3,
+   "record": "64 A1 31 A1 03 F2 10 80",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 38,
+   "second": 13,
+   "reader": 1,
+   "code": 3,
+   "card": 15863936
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 32 22 01 F2 D4 35",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 38,
+   "second": 17,
+   "reader": 2,
+   "code": 1,
+   "card": 15914037
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 33 E1 01 F2 0C 9F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 38,
+   "second": 31,
+   "reader": 1,
+   "code": 1,
+   "card": 15862943
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 34 41 01 F2 5C 8D",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 38,
+   "second": 34,
+   "reader": 1,
+   "code": 1,
+   "card": 15883405
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 34 81 01 F2 10 80",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 38,
+   "second": 36,
+   "reader": 1,
+   "code": 1,
+   "card": 15863936
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 35 01 01 8A 4F CD",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 38,
+   "second": 40,
+   "reader": 1,
+   "code": 1,
+   "card": 9064397
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 3A E2 02 8A AF FF",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 39,
+   "second": 23,
+   "reader": 2,
+   "code": 2,
+   "card": 9089023
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 41 41 01 8A AF FF",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 40,
+   "second": 10,
+   "reader": 1,
+   "code": 1,
+   "card": 9089023
+  },
+  {
+   "controller": 3,
+   "record": "64 A1 49 21 03 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 41,
+   "second": 9,
+   "reader": 1,
+   "code": 3,
+   "card": 9100281
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 4A A1 01 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 41,
+   "second": 21,
+   "reader": 1,
+   "code": 1,
+   "card": 9100281
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 4A E2 02 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 41,
+   "second": 23,
+   "reader": 2,
+   "code": 2,
+   "card": 9100281
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 4B E2 01 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 41,
+   "second": 31,
+   "reader": 2,
+   "code": 1,
+   "card": 9100281
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 4C 21 02 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 41,
+   "second": 33,
+   "reader": 1,
+   "code": 2,
+   "card": 9100281
+  },
+  {
+   "controller": 3,
+   "record": "64 A1 51 C1 0D 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 42,
+   "second": 14,
+   "reader": 1,
+   "code": 13,
+   "card": 9100281
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 54 E2 0D 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 42,
+   "second": 39,
+   "reader": 2,
+   "code": 13,
+   "card": 9100281
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 55 01 0D 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 42,
+   "second": 40,
+   "reader": 1,
+   "code": 13,
+   "card": 9100281
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 55 C1 01 F2 70 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 42,
+   "second": 46,
+   "reader": 1,
+   "code": 1,
+   "card": 15888415
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 56 01 0D 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 42,
+   "second": 48,
+   "reader": 1,
+   "code": 13,
+   "card": 9100281
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 56 41 01 F2 D2 8B",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 42,
+   "second": 50,
+   "reader": 1,
+   "code": 1,
+   "card": 15913611
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 56 A2 0D 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 42,
+   "second": 53,
+   "reader": 2,
+   "code": 13,
+   "card": 9100281
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 57 61 0D 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 42,
+   "second": 59,
+   "reader": 1,
+   "code": 13,
+   "card": 9100281
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 5C 02 02 F2 C8 D5",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 43,
+   "second": 32,
+   "reader": 2,
+   "code": 2,
+   "card": 15911125
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 5C 62 02 F2 FC 2B",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 43,
+   "second": 35,
+   "reader": 2,
+   "code": 2,
+   "card": 15924267
+  },
+  {
+   "controller": 3,
+   "record": "64 A1 64 81 03 F2 FC 43",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 44,
+   "second": 36,
+   "reader": 1,
+   "code": 3,
+   "card": 15924291
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 66 61 01 F2 FC 43",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 44,
+   "second": 51,
+   "reader": 1,
+   "code": 1,
+   "card": 15924291
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 67 21 01 F2 A0 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 44,
+   "second": 57,
+   "reader": 1,
+   "code": 1,
+   "card": 15900703
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 6A 02 0E F2 A0 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 45,
+   "second": 16,
+   "reader": 2,
+   "code": 14,
+   "card": 15900703
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 6A 21 02 F2 A0 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 45,
+   "second": 17,
+   "reader": 1,
+   "code": 2,
+   "card": 15900703
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 6D E2 0E F2 A0 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 45,
+   "second": 47,
+   "reader": 2,
+   "code": 14,
+   "card": 15900703
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 6E 01 01 F2 A0 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 45,
+   "second": 48,
+   "reader": 1,
+   "code": 1,
+   "card": 15900703
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 70 61 02 F2 A0 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 46,
+   "second": 3,
+   "reader": 1,
+   "code": 2,
+   "card": 15900703
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 70 A1 01 F2 96 1C",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 46,
+   "second": 5,
+   "reader": 1,
+   "code": 1,
+   "card": 15898140
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 72 22 0E F2 A0 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 46,
+   "second": 17,
+   "reader": 2,
+   "code": 14,
+   "card": 15900703
+  },
+  {
+   "controller": 3,
+   "record": "64 A1 72 C1 03 0A D3 58",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 46,
+   "second": 22,
+   "reader": 1,
+   "code": 3,
+   "card": 709464
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 73 C2 01 0A D3 58",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 46,
+   "second": 30,
+   "reader": 2,
+   "code": 1,
+   "card": 709464
+  },
+  {
+   "controller": 3,
+   "record": "64 A1 74 C1 03 4A 20 8C",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 46,
+   "second": 38,
+   "reader": 1,
+   "code": 3,
+   "card": 4857996
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 78 C2 02 8A FB 4C",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 47,
+   "second": 6,
+   "reader": 2,
+   "code": 2,
+   "card": 9108300
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 83 A2 01 F2 DC C8",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 48,
+   "second": 29,
+   "reader": 2,
+   "code": 1,
+   "card": 15916232
+  },
+  {
+   "controller": 3,
+   "record": "64 A1 83 E1 03 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 48,
+   "second": 31,
+   "reader": 1,
+   "code": 3,
+   "card": 9100281
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 85 62 01 30 CC 61",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 48,
+   "second": 43,
+   "reader": 2,
+   "code": 1,
+   "card": 3198049
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 87 41 01 8A DB F9",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 48,
+   "second": 58,
+   "reader": 1,
+   "code": 1,
+   "card": 9100281
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 87 61 01 4A 20 8C",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 48,
+   "second": 59,
+   "reader": 1,
+   "code": 1,
+   "card": 4857996
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 8B 21 25 F2 A0 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 49,
+   "second": 25,
+   "reader": 1,
+   "code": 37,
+   "card": 15900703
+  },
+  {
+   "controller": 3,
+   "record": "64 A1 8B 81 03 F2 72 91",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 49,
+   "second": 28,
+   "reader": 1,
+   "code": 3,
+   "card": 15889041
+  },
+  {
+   "controller": 2,
+   "record": "64 A1 8C 62 25 F2 A0 1F",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 49,
+   "second": 35,
+   "reader": 2,
+   "code": 37,
+   "card": 15900703
+  },
+  {
+   "controller": 1,
+   "record": "64 A1 8E 02 02 0A 3E C8",
+   "month": 12,
+   "day": 18,
+   "hour": 16,
+   "minute": 49,
+   "second": 48,
+   "reader": 2,
+   "code": 2,
+   "card": 671432
+  }
+ ]
+}
