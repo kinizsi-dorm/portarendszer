@@ -1,14 +1,13 @@
 -- =====================================================================
 -- Jantar access control v1 - SQLite schema (migration 1)
 -- SQLite >= 3.38, WAL mode, owned only by the backend service.
--- Every connection: PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;
+-- The service sets journal_mode = WAL, foreign_keys = ON and busy_timeout = 5000
+-- on every connection (development spec section 6, Startup); this file holds
+-- no connection PRAGMAs, so it can run inside one migration transaction.
 -- Timestamps: TEXT 'YYYY-MM-DD HH:MM:SS' server local time. Dates: 'YYYY-MM-DD'.
 -- Business rules (card type per use, one open visit per card, VISITOR needs
 -- a host) are enforced by the API and the UI, not by the database.
 -- =====================================================================
-
-PRAGMA journal_mode = WAL;
-PRAGMA foreign_keys = ON;
 
 -- ---------------------------------------------------------------------
 -- Hardware
@@ -48,32 +47,42 @@ CREATE TABLE access_groups (
 );
 
 -- ---------------------------------------------------------------------
+-- Rooms: the fixed list of room names of the site (196 names, F101 ... LMozgássérült).
+-- Filled once from rooms.txt when the table is empty (development spec section 6,
+-- "Startup"); not editable in v1. A resident's room must be one of these names.
+-- id keeps the order of the file, which is the order of the room dropdown.
+-- ---------------------------------------------------------------------
+CREATE TABLE rooms (
+    id    INTEGER PRIMARY KEY,
+    name  TEXT    NOT NULL UNIQUE                     -- exactly as in rooms.txt
+);
+
+-- ---------------------------------------------------------------------
 -- Cards (ADMIN). No personal data. Deleted when broken or lost.
 -- ---------------------------------------------------------------------
 CREATE TABLE cards (
     id          INTEGER PRIMARY KEY,
     number      INTEGER NOT NULL UNIQUE CHECK (number BETWEEN 1 AND 16777215),  -- RFID code, written to the controllers
-    code        TEXT,                                 -- 4-digit code printed on the card, shown in the UI
+    code        TEXT    NOT NULL UNIQUE,              -- 4-digit code printed on the card (with leading zeros), shown in the UI
     type        TEXT    NOT NULL CHECK (type IN ('PERMANENT','TEMPORARY')),
     access      TEXT    NOT NULL DEFAULT 'ALL' REFERENCES access_levels(code),
     created_at  TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
 );
 
 -- ---------------------------------------------------------------------
--- Residents (ADMIN edits; PORTA reads and sets or lifts the visitor ban).
+-- Residents (ADMIN edits; PORTA reads and sets the visitor ban, which expires by itself).
 -- Linked to a card by card_id; nothing of the resident is written to the controllers.
 -- ---------------------------------------------------------------------
 CREATE TABLE residents (
     id          INTEGER PRIMARY KEY,
     name        TEXT    NOT NULL,
-    room        TEXT    NOT NULL,
+    room        TEXT    NOT NULL REFERENCES rooms(name),  -- one of the fixed room names, e.g. L601
     card_id     INTEGER UNIQUE REFERENCES cards(id) ON DELETE SET NULL,
     photo       BLOB,                                 -- JPEG, max 400 x 400 px, <= 150 KB (scaled in the browser)
     note        TEXT,
     ban_until   TEXT,                                 -- date; may not receive visitors until then (warning only)
     ban_note    TEXT,
-    created_at  TEXT    NOT NULL DEFAULT (datetime('now','localtime')),
-    updated_at  TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
 );
 CREATE INDEX ix_residents_room ON residents(room);
 CREATE INDEX ix_residents_name ON residents(name);
@@ -83,13 +92,14 @@ CREATE INDEX ix_residents_name ON residents(name);
 -- ---------------------------------------------------------------------
 CREATE TABLE visits (
     id           INTEGER PRIMARY KEY,
-    category     TEXT    NOT NULL CHECK (category IN ('VISITOR','SERVICE')),
+    category     TEXT    NOT NULL CHECK (category IN ('VISITOR','WORKER')),
     card_id      INTEGER REFERENCES cards(id) ON DELETE SET NULL,
-    name         TEXT    NOT NULL,                    -- visitor or service worker
+    name         TEXT    NOT NULL,                    -- visitor or worker name
     host_id      INTEGER REFERENCES residents(id) ON DELETE SET NULL,   -- VISITOR only
     visit_type   TEXT    CHECK (visit_type IN ('DAY','NIGHT')),         -- VISITOR only
     arrival      TEXT    NOT NULL,
-    departure    TEXT    NOT NULL,                    -- validity end; its date goes to the controllers
+    departure    TEXT,                                -- validity end, its date goes to the controllers;
+                                                      -- NULL = no end (card works until check-out; 2099-12-30 is written)
     note         TEXT,
     in_by        INTEGER REFERENCES users(id) ON DELETE SET NULL,
     out_at       TEXT,                                -- NULL = card still out
@@ -162,9 +172,6 @@ CREATE TABLE settings (
     value  TEXT NOT NULL
 );
 
-CREATE TRIGGER trg_residents_updated AFTER UPDATE ON residents
-BEGIN UPDATE residents SET updated_at = datetime('now','localtime') WHERE id = NEW.id; END;
-
 -- ---------------------------------------------------------------------
 -- Views
 -- ---------------------------------------------------------------------
@@ -181,13 +188,35 @@ CREATE VIEW v_card_records AS
 SELECT c.number, ctl.address AS ctrl,
        CASE WHEN c.type = 'PERMANENT' OR v.id IS NOT NULL THEN g.group_no ELSE n.group_no END AS group_no,
        CASE WHEN v.id IS NOT NULL THEN 128 ELSE 0 END AS flags,
-       CASE WHEN v.id IS NOT NULL THEN date(v.departure) END AS expiry
+       CASE WHEN v.id IS NOT NULL THEN COALESCE(date(v.departure), '2099-12-30') END AS expiry
 FROM cards c
 CROSS JOIN controllers ctl
 JOIN access_groups g ON g.access = c.access AND g.controller_id = ctl.id
 JOIN access_groups n ON n.access = 'NONE'   AND n.controller_id = ctl.id
 LEFT JOIN visits v    ON v.card_id = c.id AND v.out_at IS NULL
 WHERE ctl.enabled = 1;
+
+-- FrontDESK Residents tab: the two counters "F side inside" and "L side inside".
+-- For each resident with a card, take the card's latest entry or exit event at the
+-- F or L gate (key pickup ignored), latest by controller time, then id. An entry
+-- (code 1) counts the resident as inside on the side of that gate; an exit (code 2)
+-- or no event counts nowhere. Totals only: no location is stored or shown per resident.
+-- One row per gate with at least one resident inside: gate ('F' or 'L'), inside (count).
+CREATE VIEW v_inside_counts AS
+SELECT last_gate AS gate, COUNT(*) AS inside
+FROM (
+    SELECT (SELECT CASE WHEN e.code = 1 THEN rd.gate END
+            FROM events e
+            JOIN controllers ct ON ct.address = e.ctrl
+            JOIN readers rd     ON rd.controller_id = ct.id AND rd.number = e.reader
+            WHERE e.card_number = c.number AND e.code IN (1,2) AND rd.gate IS NOT NULL
+            ORDER BY e.time DESC, e.id DESC
+            LIMIT 1) AS last_gate
+    FROM residents r
+    JOIN cards c ON c.id = r.card_id
+)
+WHERE last_gate IS NOT NULL
+GROUP BY last_gate;
 
 -- Admin Log page: passages (events) and actions (audit) in one list
 CREATE VIEW v_log AS
@@ -226,15 +255,8 @@ INSERT INTO access_groups (access, controller_id, group_no) VALUES
  ('NONE',1,2),   ('NONE',2,2),   ('NONE',3,2);
 
 INSERT INTO settings (key, value) VALUES
- ('serial_port',      'COM1'),
- ('clock_sync_s',     '300'),
- ('backup_time',      '02:30'),
- ('backup_keep_days', '30'),
- ('backup_dir',       'C:\ProgramData\JantarAC\Backup'),
- ('visit_days',       '1'),
- ('ban_months',       '1'),
- ('host_stats_days',  '30'),
- ('enroll_reader',    '3/1'),
- ('log_level',        '3');
+ ('backup_time',   '02:30'),
+ ('log_level',     '3'),
+ ('log_keep_days', '30');
 
 PRAGMA user_version = 1;

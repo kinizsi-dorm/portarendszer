@@ -1,15 +1,15 @@
 # Jantar access control v1 – user guide
 
-Version 1.0 · 19 Dec 2026 · Companion files: `01_System_Setup.md`, `02_Development_Spec.md`
+Version 1.2 (final) · 19 Dec 2026 · Companion files: `01_System_Setup.md`, `02_Development_Spec.md`, `assets/ui_mockup.html` (pictures of every screen)
 
-This guide is for the reception staff (role PORTA) and the administrators (role ADMIN). It covers starting the system, daily reception work, card and resident administration, and what to do when something does not work. Installation and cutover are in `01_System_Setup.md`.
+This guide is for the reception staff (role PORTA) and the administrators (role ADMIN). The program is called **KDNP Porta modul** (version v1.0). It covers starting the system, daily reception work, card and resident administration, and what to do when something does not work. Installation and cutover are in `01_System_Setup.md`.
 
 ## 1. Overview
 
-- The system runs as a Windows service on the reception PC and starts by itself when the PC starts. The user interface opens with the desktop shortcut **Jantar Access Control**.
+- The system runs as a Windows service on the reception PC and starts by itself when the PC starts. The user interface opens with the desktop shortcut **KDNP Porta modul**.
 - The gates and the key pickup reader decide access on their own. They keep working, and store passages, even when the PC is off; the passages appear in the system when it runs again.
-- **PORTA** (reception) works on the Reception and Residents tabs: visitors in and out, door commands, visitor bans, live events.
-- **ADMIN** can do everything PORTA can, and also manages cards, residents, users and settings, sends changes to the gates and reads the log.
+- **PORTA** (reception) works on the FrontDESK screen: the Visitors and Residents tabs and the **Control** menu: visitors in and out, gate and reader commands, visitor bans, live events.
+- **ADMIN** works on the administration pages: cards, residents, visits, log, controllers, users and settings; ADMIN sends changes to the gates and is the only one who sets passwords. Reception work (check-in, Control menu, bans) is done with a PORTA account.
 
 ### Words used
 
@@ -18,41 +18,43 @@ This guide is for the reception staff (role PORTA) and the administrators (role 
 | Card code | The 4-digit number printed on the card. This is the number you see and type everywhere. |
 | RFID number | The number stored inside the card. You only see it when you add a card. |
 | PERMANENT card | A resident's card |
-| TEMPORARY card | A visitor or service card, handed out at reception |
+| TEMPORARY card | A visitor or worker card, handed out at reception |
 | Access level | ALL (everywhere), F_ONLY (F gate and key pickup), L_ONLY (L gate and key pickup), NONE (nowhere) |
 | Send to controllers | Writing the card list into the gates. Needed after a card is added, deleted or its access is changed. |
 
 ## 2. Starting and logging in
 
-1. Double-click **Jantar Access Control** on the desktop.
-2. Enter your username and password, then **Log in**.
-3. The header shows at all times:
-   - three indicators **F**, **L**, **Key**: green = gate online, red = offline, amber = changes waiting to be sent;
-   - a red bar "COM1 unavailable" if the PC cannot reach the gates;
-   - **EN / HU** to switch the language; your name with **Change password**; **Log out**.
+1. Double-click **KDNP Porta modul** on the desktop.
+2. Enter your username and password, then **Log in**. Reception users get the FrontDESK screen, administrators the administration pages.
+3. The screen has:
+   - at the top a dark bar with the logo; for reception the **Control** menu; on the right a round icon with **P** (reception) or **A** (administrator). The icon opens a small menu: **Language: EN / HU** and **Log out**;
+   - at the bottom a bar with the program name **KDNP Porta modul v1.0** and the current date and time;
+   - a red bar "COM1 unavailable" under the top bar if the PC cannot reach the gates; Control commands do not work then.
 
-Your session stays open for 12 hours of inactivity, so the reception PC can stay logged in through a shift.
+There is no password change for users: if you forget your password, or want a new one, ask an administrator (Admin > Users > **Set password**).
 
-## 3. Reception tab
+A PORTA (reception) session stays open until **Log out**, also across shifts and PC restarts; it never expires by itself. An ADMIN session ends after 12 hours of inactivity. Log out when you leave the PC with ADMIN rights.
 
-### Active visits
+## 3. Visitors tab
 
-The main table lists every visitor and service worker who has a card: card code, name, category, host and room, day or night visit, arrival, departure, note. A red row means the departure time has passed: the card no longer opens the gates after that day, and the person should return it. Type a card code or name in the filter box to find a row.
+### Visitors
+
+The main table lists every visitor and worker who has a card: card code, name, category, host and room, day or night visit, arrival, departure, note. A visit without an end date shows "no end" and is never red. A red row means the departure time has passed: the card no longer opens the gates after that day, and the person should return it. Type a card code or name in the filter box to find a row.
 
 ### Checking a visitor in
 
 1. Press **New check-in**.
-2. Choose **VISITOR** (a resident's guest) or **SERVICE** (a worker with no host).
+2. At the top choose **VISITOR** (a resident's guest) or **WORKER** (a worker with no host). VISITOR is preselected.
 3. Fill in the form:
 
-| Field | VISITOR | SERVICE | Notes |
+| Field | VISITOR | WORKER | Notes |
 | --- | --- | --- | --- |
 | Card | required | required | Only free visitor cards are listed, by card code |
 | Name | required | required | The person's name |
 | Host | required | - | Open the list or type part of a name or room number (see below) |
-| Visit type | required | - | DAY or NIGHT; DAY is preselected |
+| Visit type | required | - | The DAY / NIGHT switch; DAY is preselected |
 | Arrival | required | required | Filled with the time the form opened; can be changed |
-| Departure | required | required | Filled with arrival + 1 day; can be changed. The card works until the end of that day. |
+| Validity | optional | optional | The **Validity** box is ticked by default, with the departure next to it: arrival + 1 day, can be changed. The card works until the end of that day. Untick it when a card is given out for several occasions: the card then works until you check the visit out. |
 | Note | optional | optional | Free text |
 
 4. Press **Save**. The visit appears in the table and the card works at once at all gates.
@@ -61,7 +63,7 @@ If the message "Card no longer free" appears, another user has just given out th
 
 ### Choosing the host
 
-Each resident in the host list shows name, room and the number of visits received in the last 30 days, for example `Kiss Anna · 214 · 6 visits / 30 days`.
+Each resident in the host list shows name, room and the number of visits received in the last 30 days, for example `Szabó Éva · L601 · 3 visits / 30 days`.
 
 A resident who is banned from receiving visitors shows a red badge "No visitors until YYYY-MM-DD". When you choose such a resident, a red bar under the field shows the end date and the reason. This is a warning only: the system still lets you save the visit, and the decision is yours.
 
@@ -69,16 +71,18 @@ A resident who is banned from receiving visitors shows a red badge "No visitors 
 
 When the person returns the card, press **Check out** in their row and confirm. The card stops working at once and is free for the next visitor. A wrong check-in is corrected by checking the visit out and checking it in again.
 
-### Doors panel
+### Control menu (gates and readers)
 
-Each reader has a row with its state (normal, held open, reader disabled) and an **Open** button:
+**Control** in the top bar opens the gate and reader commands. A click acts at once, without a question. Every command is recorded with your name.
 
-- **Open** releases that turnstile direction once (about 1 second; key pickup about 3 seconds).
-- **Emergency release** holds all doors of all gates open until **Restore**. Use it in an emergency (fire, evacuation). The system asks for confirmation.
-- **Restore** returns all doors to normal operation.
-- **Disable readers** makes all readers refuse every card (a card then shows "Reader disabled"). The system asks for confirmation. **Enable readers** switches them back on.
+| Group | Row | What it does |
+| --- | --- | --- |
+| Gate F, Gate L | **One-time open** | Releases the gate once in both directions (about 1 second). |
+| Gate F, Gate L | **Permanent open** (switch) | On: the gate stays open in both directions until you switch it off. Off: back to normal. |
+| Gate F, Gate L | **In reader disabled**, **Out reader disabled** (switches) | On: that one reader refuses every card (the event shows "Reader disabled"). Off: it works again. |
+| Key pickup | **Reader disabled** (switch) | The same for the key pickup reader. The key pickup has no open command. |
 
-Every door command is recorded with your name.
+The switches always show the real state of the gates. If a gate's rows are grey, an administrator has switched that controller off.
 
 ### Live events
 
@@ -88,85 +92,84 @@ The bottom panel shows the last 50 passages, newest first: time, reader, event, 
 | --- | --- | --- |
 | Entry, Exit, Pass | Allowed | - |
 | Denied | The card has no access here, or a visitor card is past its departure date | Check the card's access level or the visit |
-| Path error | Anti-passback: the card entered at one gate and tries to enter again without exiting | The person must exit first, or use **Open** if it is justified |
-| Reader disabled | The readers were disabled | **Enable readers** when appropriate |
+| Path error | Anti-passback: the card entered at one gate and tries to enter again without exiting | The person must exit first, or use **One-time open** if it is justified |
+| Reader disabled | That reader is switched off in the Control menu | Switch **... reader disabled** off when appropriate |
 | Unknown card | The card is not in the system | Hand it to an administrator |
 
 ## 4. Residents tab
 
-Search by name, room or card code. The table shows photo, name, room, card code, access level, visits in the last 30 days and any visitor ban. Click a row to see the large photo.
+At the top two counters show how many residents are inside: **F side inside** and **L side inside**. A resident counts on the side of the gate where they last entered; after an exit at either gate they are outside. The counters are totals only; the list does not show where each resident is. Passages made while a card was not yet in the system, or through an opened gate without a card, are not seen, so the counters are a good estimate, not a head count.
+
+Search by name, room or card code. The table shows photo, name, room, card code and any visitor ban. Click a row: the large photo and the button **Ban visitors** appear below the list.
 
 Reception cannot change resident data, with one exception: the visitor ban.
 
-- **Ban visitors**: the end date is filled with today + 1 month (can be changed); the reason is required. **Save**.
-- **Lift ban**: confirm; the ban and its reason are removed.
+- **Ban visitors**: the end date is filled with today + 1 month (can be changed, not to a past day); the reason is required. **Save**. The ban ends by itself after the end date; it cannot be lifted earlier. Setting a new ban replaces the old end date and reason.
 
 A ban never blocks a check-in; it only shows the warning described in section 3.
 
 ## 5. Administration (ADMIN)
 
-The **Admin** link in the header opens the administration pages. While changes wait to be sent to the gates, every Admin page shows the bar "Changes not yet sent to the controllers" with **Send to controllers**.
+An administrator lands on these pages after login. The menu on the left has **Cards**, **Residents**, **Visits**, **Log**, **Controllers**, **Users** and **Settings**. While changes wait to be sent to the gates, every page shows the bar "Changes not yet sent to the controllers" with **Send to controllers**.
+
+All lists work the same way: click a row to select it; **New** opens an empty dialog, **Edit** (or a double click on the row) opens the selected row in the same dialog; **Edit** and **Delete** are grey until a row is selected. Every delete asks for confirmation.
 
 ### Cards
 
-- **Add card**:
-  1. Card code: the 4 digits printed on the card.
-  2. RFID number: choose the reader (default: key pickup), press **Read card** and hold the card to that reader. The number fills in within a second. If nothing happens in 30 seconds, the read stops; try again. The number can also be typed (decimal, or 6 hexadecimal digits).
+The list shows card code, RFID number (decimal and hex), type and access level.
+
+- **New** card:
+  1. Card code: the 4 digits printed on the card. Each code can exist only once.
+  2. RFID number: choose the reader in **Read at** (default: key pickup), click it and hold the card to that reader. The number fills in within a second. If nothing happens in 30 seconds, the read stops; try again. The number can also be typed as a decimal number.
   3. Type: PERMANENT for a resident, TEMPORARY for a visitor card.
   4. Access: ALL unless there is a reason for another level.
   5. **Save**, then **Send to controllers** (the card works only after that).
-- **Change access**: then **Send to controllers**.
-- **Edit code**: changes only the printed code in the system; no sending needed.
+- **Edit**: the same dialog. A change of the RFID number, type or access needs **Send to controllers**; a change of the code alone does not. The type cannot be changed while a resident or a visitor holds the card.
 - **Delete** a broken or lost card: not possible while a resident or an open visit holds it (the message shows who). Then **Send to controllers**.
+- **Go to holder**: for a resident's card, opens the Residents page with that resident selected.
 - **Import from Excel**: see section 6.
 
-If **Read card** says "Card already registered", the card is already in the system with the code shown.
+If **Read at** says "Card already registered", the card is already in the system with the code shown.
 
 ### Residents
 
-- **Create / Edit**: name, room, card (a free PERMANENT card, chosen by code), photo, note, visitor ban. The photo is resized automatically before upload.
+The list shows photo, name, room, card code and the visits received in the last 30 days.
+
+- **New / Edit**: photo, name, room (choose it from the room list: open the list or type part of the name, for example `L601`; other values cannot be entered), card code (a free PERMANENT card, chosen by code), note. The visitor ban is not set here but by reception on the Residents tab (section 4). The photo is resized automatically before upload.
 - **Delete** when a resident moves out: the card becomes free; the history keeps the name.
 - Resident changes never need **Send to controllers**: the gates only know cards.
 - **Import from Excel**: see section 6.
 
 ### Send to controllers
 
-Press **Send to controllers** after adding, deleting or changing the access of cards. You can collect several changes and send once.
+Press **Send to controllers** after adding, deleting or changing cards. You can collect several changes and send once. A window lists the controllers, with the ones that have waiting changes ticked; **Start** sends to the ticked ones and shows a progress bar and the result for each.
 
 - Each gate refuses cards for about 20 seconds while its card list is rewritten; the three controllers are done one after the other (about 1 minute in total). Choose a quiet moment.
-- The Controllers page shows the progress and the result for each controller. If a controller fails (for example it is offline), it stays amber; send again when it is online.
+- If a controller fails (for example it is offline), it stays amber on the Controllers page; send again when it is online.
 
-### Visits and Events
+### Visits
 
-- **Visits**: every visit ever registered, with filters (dates, category, open only, text). Open visits can be checked out here.
-- **Events**: every passage, with filters (dates, reader, event, text).
+Every visit ever registered, with filters (dates, category, open only, text). Open visits can be checked out here.
 
 ### Log
 
-One list of everything that happened, newest first: passages (name, card code, gate) and actions (who did what: logins, check-ins and check-outs, door commands, card reads, card and resident changes, bans, imports, sends to controllers, settings changes, backups, controllers going offline). Failed or refused rows are red. Filter by date, type, action or text, for example to answer "who opened the F gate yesterday" or "when did card 0123 go in and out".
+The Log page is always in English, whatever language you chose. One list of everything that happened, newest first: passages (name, card code, gate) and actions (who did what: logins, check-ins and check-outs, door commands, card reads, card and resident changes, bans, imports, sends to controllers, settings changes, backups, controllers going offline). Failed or refused rows are red. This is also the history of all passages. Filter by date, type, action (for example Denied) or text (name, card code, user, gate), for example to answer "who opened the F gate yesterday" or "when did card 0123 go in and out".
 
 ### Controllers
 
-For each controller: online state, time of the last answer, controller clock, model, changes waiting. **Sync clocks now** sets all controller clocks to the PC time (this also happens automatically every 5 minutes). **Send to controllers** sends to all controllers with waiting changes, or to one chosen controller.
+This is the only place that shows whether each controller answers (the red bar "COM1 unavailable" appears on every page when the PC cannot reach the bus). For each controller: state (green online, amber changes waiting, red offline, grey switched off), time of the last answer, controller clock, model, changes waiting, and the **Enabled** switch. Switch a controller off only when it is removed or broken for a longer time: the system then leaves it alone (no events, no writes, no sending, its rows in the reception Control menu are grey) and its state is grey; the gate itself keeps working with the cards stored in it. When you switch it on again, press **Send to controllers**. **Sync clocks now** sets all controller clocks to the PC time (this also happens automatically every 5 minutes). **Send to controllers** sends to all controllers with waiting changes, or to one chosen controller.
 
 ### Users
 
-Create users (username, name, role PORTA or ADMIN, initial password of at least 8 characters), edit name, role or active state, reset a password. The last active ADMIN cannot be deactivated. Deactivate users who leave instead of deleting them, so the log keeps their name.
+**New** user (username, name, role PORTA or ADMIN, initial password of at least 8 characters); **Edit** name, role or active state; **Set password** gives the selected user a new password (at least 8 characters). Users cannot change their own password; an administrator sets it here, also for administrators. The last active ADMIN cannot be deactivated. Deactivate users who leave instead of deleting them, so the log keeps their name.
 
 ### Settings
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| Backup time | 02:30 | Daily backup |
-| Backup folder | `C:\ProgramData\JantarAC\Backup` | Where backups go |
-| Backup days | 30 | Older backups are deleted |
-| Visit days | 1 | Default visit length |
-| Ban months | 1 | Default length of a visitor ban |
-| Host statistics days | 30 | Period of the "visits / 30 days" count |
-| Enrollment reader | Key pickup | Default reader for **Read card** |
-| Clock sync seconds | 300 | Automatic clock sync interval |
-| Serial port | COM1 | Port of the gate bus |
-| Log level | 3 | Detail of the technical log files (section 7) |
+| Backup time | 02:30 | Daily backup to `C:\ProgramData\JantarAC\Backup`; backups are kept 30 days |
+| Log level | 3 | Detail of the technical log files: 0, 1, 3 or 10 (section 7) |
+| Log days | 30 | Days the technical log files are kept |
 
 **Backup now** makes a backup at once; the list below it shows the existing backups.
 
@@ -176,8 +179,8 @@ Use an `.xlsx` file. The first row holds the column names, in any order; each fu
 
 | Import | Columns | Values |
 | --- | --- | --- |
-| Cards | `code`, `rfid`, `type`, `access` | code: 4 digits (format the column as text to keep leading zeros); rfid: decimal or 6 hexadecimal digits; type: PERMANENT or TEMPORARY; access: ALL, F_ONLY, L_ONLY or NONE (empty = ALL) |
-| Residents | `name`, `room`, `card_code` | card_code: the 4-digit code of an existing PERMANENT card, or empty |
+| Cards | `code`, `rfid`, `type`, `access` | code: the 4-digit card code (missing leading zeros are added); rfid: decimal number; type: PERMANENT or TEMPORARY; access: ALL, F_ONLY, L_ONLY or NONE (empty = ALL) |
+| Residents | `name`, `room`, `card_code` | room: exactly one of the site's rooms (the list in the room dropdown, for example `L601`, `FB2`, `LMozgássérült`; upper / lower case does not matter); a room not on the list stops the import and shows the row number. card_code: the 4-digit code of an existing PERMANENT card without a resident, or empty. The code is the link between the resident and the card; if no such card has that code, the import stops and shows the row number |
 
 After a card import, press **Send to controllers**. Import the cards before the residents that use them.
 
@@ -187,23 +190,24 @@ After a card import, press **Send to controllers**. Import the cards before the 
 
 | When | Task |
 | --- | --- |
-| Every shift | Check that the F, L and Key indicators are green. |
+| Every day (ADMIN) | Admin > Controllers: all three controllers are green. |
 | Every morning | Check the red rows in Active visits and ask for the cards back. |
 | Weekly | Admin > Settings: the newest backup is from last night. Copy one backup to another medium. |
-| After card changes | Make sure no amber indicator is left (Send to controllers). |
+| After card changes | Make sure the bar "Changes not yet sent to the controllers" is gone (Send to controllers). |
 
 ### Problems
 
 | Symptom | Cause | What to do |
 | --- | --- | --- |
-| A controller indicator is red | The controller does not answer (power, cable, bus) | Check the controller's power and the bus cable. The gate still works on its own; passages are collected when it is back. Changes made meanwhile: send to controllers when it is green again. |
+| A controller is red on Admin > Controllers | The controller does not answer (power, cable, bus) | Check the controller's power and the bus cable. The gate still works on its own; passages are collected when it is back. Changes made meanwhile: send to controllers when it is green again. |
 | Red bar "COM1 unavailable" | The PC cannot open the serial port (cable or adapter unplugged, another program uses COM1) | Check the cable or USB adapter. The system retries every 10 seconds by itself. |
 | The page does not open | The service is not running | Windows Services: start "Jantar Access Control". If it stops again, call the administrator with the log file of the day. |
 | A new card does not work | Not yet sent to the controllers | Admin: **Send to controllers** |
-| A visitor card does not work | Departure date passed, or the visit is checked out, or the controller was offline during check-in | Check the visit; if needed check out and check in again |
-| A resident card is refused with "Path error" | Anti-passback | The person must exit through a gate first; or use **Open** |
-| Indicator stays amber after sending | That controller failed during sending | Wait until it is green, then send again |
-| Read card finds nothing | The card was not held to the chosen reader within 30 seconds | Choose the right reader and try again |
+| A visitor card does not work | Departure date passed (only when Validity was ticked), or the visit is checked out, or the controller was offline during check-in | Check the visit; if needed check out and check in again |
+| Every card is refused at one reader with "Reader disabled" | That reader is switched off in the Control menu | Control: switch the reader's **... reader disabled** off |
+| A resident card is refused with "Path error" | Anti-passback | The person must exit through a gate first; or use Control > **One-time open** |
+| A controller stays amber after sending | That controller failed during sending | Wait until it is green, then send again |
+| Read at finds nothing | The card was not held to the chosen reader within 30 seconds | Choose the right reader and try again |
 
 ### Collecting information for support
 
@@ -218,55 +222,90 @@ Restoring needs Windows administrator rights; follow `01_System_Setup.md`, secti
 
 ## Appendix: Hungarian labels
 
-The Hungarian language file uses these labels for the main screen elements.
+The Hungarian language file uses these labels. They follow the approved design (`assets/ui_mockup.html`); where the mockup still shows an English word (for example the Admin menu), this table wins. The Log page and all logs are never translated: they are always in English, also when the language is HU (the mockup's Hungarian Log page is only a sketch).
 
 | English | Hungarian |
 | --- | --- |
-| Reception | Recepció |
-| Residents | Lakók |
-| Admin | Adminisztráció |
+| KDNP Porta modul (app name, not translated) | KDNP Porta modul |
+| Username / Password | Felhasználónév / Jelszó |
 | Log in / Log out | Belépés / Kilépés |
-| Change password | Jelszó módosítása |
-| Active visits | Aktív látogatások |
-| New check-in | Új vendég |
-| VISITOR / SERVICE | Vendég / Szerviz |
-| DAY / NIGHT | Nappali / Éjszakai |
+| Wrong username or password | Hibás felhasználónév vagy jelszó |
+| Language | Nyelv |
+| Control | Vezérlés |
+| Gate F / Gate L / Key pickup | Kapu F / Kapu L / Kulcsfelvétel |
+| Controller names (`controller.1-3`): F gate / L gate / Key pickup | F kapu / L kapu / Kulcsfelvétel |
+| Reader names (`reader.1-5`): F gate - IN / F gate - OUT / L gate - IN / L gate - OUT / Key pickup | F kapu be / F kapu ki / L kapu be / L kapu ki / Kulcsfelvétel |
+| One-time open | Egyszeri nyitás |
+| Permanent open | Állandó nyitás |
+| In reader disabled / Out reader disabled | Befelé olvasó tiltva / Kifelé olvasó tiltva |
+| Reader disabled | Olvasó tiltva |
+| Visitors | Vendégek |
+| Residents | Lakók |
+| New check-in | Új belépés |
+| Filter: card code or name | Szűrő: kód vagy név |
+| VISITOR / WORKER | VENDÉG / DOLGOZÓ |
+| DAY / NIGHT | NAPPALI / ÉJSZAKAI |
+| Card (free temporary) | Kártya (szabad ideiglenes) |
 | Card | Kártya |
-| Card code | Kártyakód |
+| Card code (column) | Kód |
+| Card code (field) | Kártyakód |
 | RFID number | RFID-szám |
 | Name | Név |
-| Host | Fogadó lakó |
+| Host | Vendéglátó |
+| Host (search by name or room) | Vendéglátó (keresés névre vagy szobára) |
 | Room | Szoba |
-| Visit type | Látogatás típusa |
+| Visit type | Típus |
+| Category | Kategória |
 | Arrival / Departure | Érkezés / Távozás |
+| Validity | Érvényesség |
+| no end | nincs lejárat |
 | Note | Megjegyzés |
-| Save / Cancel | Mentés / Mégse |
-| Check out | Kijelentkeztetés |
+| Save / Cancel / Close | Mentés / Mégse / Bezárás |
+| Check out | Kiléptet |
 | Card no longer free | A kártya már nem szabad |
 | n visits / 30 days | n látogatás / 30 nap |
-| No visitors until | Vendégfogadás tiltva eddig: |
-| Ban visitors / Lift ban | Vendégfogadás tiltása / Tiltás feloldása |
-| Reason | Indok |
-| Doors | Ajtók |
-| Open | Nyitás |
-| Emergency release / Restore | Vészhelyzeti nyitás / Visszaállítás |
-| Disable readers / Enable readers | Olvasók tiltása / Olvasók engedélyezése |
-| Normal / Held open / Reader disabled | Normál / Nyitva tartva / Olvasó tiltva |
+| No visitors until {date}: {reason} | Vendégfogadás tiltva {date}-ig: {reason} |
+| Ban visitors | Vendégfogadás tiltása |
+| Ban end date | Tiltás vége |
+| Reason (required) | Indok (kötelező) |
+| The ban cannot be lifted; it ends by itself on the end date. A new ban overwrites the previous one. | A tiltás nem oldható fel, a végdátumon lejár. Új tiltás felülírja az előzőt. |
+| Ban (column) | Tiltás |
+| F side inside / L side inside | F oldalon bent / L oldalon bent |
+| Search: name, room, card code | Keresés: név, szoba, kártyakód |
+| Photo / Remove photo | Fotó / Fotó törlése |
 | Live events | Élő események |
 | Entry / Exit / Pass | Bejárat / Kijárat / Áthaladás |
 | Denied / Path error | Elutasítva / Útvonal hiba |
 | Unknown card | Ismeretlen kártya |
-| Cards | Kártyák |
-| Add card / Read card | Új kártya / Kártya beolvasása |
-| Edit code / Change access / Delete | Kód módosítása / Jogosultság módosítása / Törlés |
+| Cards / Residents / Visits / Log / Controllers / Users / Settings (Admin menu) | Kártyák / Lakók / Látogatások / Napló / Vezérlők / Felhasználók / Beállítások |
+| New / Edit / Delete | Új / Szerkesztés / Törlés |
+| Search | Keresés |
+| Go to holder | Ugrás birtokosra |
+| New card / Edit card | Új kártya / Kártya szerkesztése |
+| Read at: {reader} | Olvasás: {reader} |
+| RFID (dec / hex) | RFID (dec / hex) |
+| Type / Access | Típus / Hozzáférés |
 | PERMANENT / TEMPORARY | Állandó / Ideiglenes |
 | ALL / F_ONLY / L_ONLY / NONE | Mindenhova / Csak F kapu / Csak L kapu / Nincs jog |
-| Import from Excel | Importálás Excelből |
+| Import from Excel | Excel import |
+| New resident / Edit resident | Új lakó / Lakó szerkesztése |
+| Card code (free PERMANENT cards) | Kártyakód (szabad, állandó kártyák) |
+| Visits in 30 days | Vendégek 30 napban |
+| Date from / to | Dátum -tól / -ig |
+| Open only | Csak nyitott |
+| Check-out time / Checked in by | Kilépés / Rögzítette |
 | Send to controllers | Küldés a vezérlőkre |
-| Changes not yet sent to the controllers | A változások még nincsenek elküldve a vezérlőkre |
-| Visits / Events / Log | Látogatások / Események / Napló |
-| Controllers / Online / Offline | Vezérlők / Elérhető / Nem elérhető |
+| Start | Indítás |
+| Changes not yet sent to the controllers | Változások még nincsenek elküldve a vezérlőkre |
+| Cards are refused at that controller for about 20 seconds while its card table is rewritten. | A kártyákat a vezérlők kb. 20 másodpercig elutasítják, amíg a kártyatábla íródik. |
+| Name / Address / State / Last reply / Download pending / Enabled (Controllers columns) | Név / Cím / Állapot / Utolsó válasz / Letöltés vár / Engedélyezve |
+| online / offline / download pending / switched off | online / nem elérhető / letöltésre vár / kikapcsolva |
 | Sync clocks now | Órák szinkronizálása |
-| Users / Settings | Felhasználók / Beállítások |
-| Backup now | Mentés most |
+| Username / Role / Active | Felhasználónév / Szerep / Aktív |
+| New user | Új felhasználó |
+| Initial password (min. 8 characters) | Kezdő jelszó (min. 8 karakter) |
+| Set password | Jelszó beállítása |
+| Daily backup time / Log level / Log files kept (days) | Napi mentés ideje / Naplószint / Naplófájlok megőrzése (nap) |
+| Backup now / Backups | Biztonsági mentés most / Mentések |
+| Yes / No | Igen / Nem |
 | COM1 unavailable | A COM1 port nem elérhető |
