@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KDNP Porta modul</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main class="login-wrap">
+  <form class="login" id="form" autocomplete="on">
+    <div class="hd"><img class="logo" src="img/logo-white.svg" alt="" data-i18n-title="app.name"></div>
+    <div class="field">
+      <label for="username" data-i18n="login.username"></label>
+      <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+    </div>
+    <div class="field">
+      <label for="password" data-i18n="login.password"></label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn" data-i18n="login.submit"></button>
+    <div class="warn" id="error" role="alert" hidden></div>
+  </form>
+</main>
+<footer class="ft">
+  <span><span data-i18n="app.name"></span><span class="ver" data-i18n="app.version"></span></span>
+  <span id="clock"></span>
+</footer>
+<script type="module" src="js/login.js"></script>
+</body>
+</html>

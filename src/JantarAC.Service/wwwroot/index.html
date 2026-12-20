@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KDNP Porta modul</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="hd">
+  <img class="logo" src="img/logo-white.svg" alt="" data-i18n-title="app.name">
+  <div class="control-wrap" id="control-slot"></div>
+  <div class="hd-right" id="user-slot"></div>
+</header>
+<div class="banner com" id="com-banner" role="alert" hidden data-i18n="banner.com1"></div>
+<div id="notice"></div>
+<main class="frontdesk">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-visitors" aria-controls="panel-visitors" aria-selected="true" data-i18n="tab.visitors"></button>
+    <button type="button" role="tab" id="tab-residents" aria-controls="panel-residents" aria-selected="false" data-i18n="tab.residents"></button>
+  </div>
+  <section class="tabpanel" id="panel-visitors" role="tabpanel" aria-labelledby="tab-visitors"></section>
+  <section class="tabpanel" id="panel-residents" role="tabpanel" aria-labelledby="tab-residents" hidden></section>
+  <section class="events" id="events" aria-labelledby="events-title">
+    <h2 id="events-title" data-i18n="events.title"></h2>
+    <div id="events-list"></div>
+  </section>
+</main>
+<footer class="ft">
+  <span><span data-i18n="app.name"></span><span class="ver" data-i18n="app.version"></span></span>
+  <span id="clock"></span>
+</footer>
+<script type="module" src="js/frontdesk.js"></script>
+</body>
+</html>

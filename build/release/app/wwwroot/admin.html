@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KDNP Porta modul</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="hd">
+  <img class="logo" src="img/logo-white.svg" alt="" data-i18n-title="app.name">
+  <div class="hd-right" id="user-slot"></div>
+</header>
+<div class="banner com" id="com-banner" role="alert" hidden data-i18n="banner.com1"></div>
+<div class="banner" id="pending-banner" hidden>
+  <span data-i18n="banner.pending"></span>
+  <button type="button" class="btn" id="pending-send" data-i18n="controllers.send"></button>
+</div>
+<div id="notice"></div>
+<div class="admin">
+  <nav class="nav" id="nav"></nav>
+  <main class="content" id="content"></main>
+</div>
+<footer class="ft">
+  <span><span data-i18n="app.name"></span><span class="ver" data-i18n="app.version"></span></span>
+  <span id="clock"></span>
+</footer>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
