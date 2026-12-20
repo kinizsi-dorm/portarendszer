@@ -122,17 +122,16 @@ Fixed, not settings: the default visit length (1 day) and ban length (1 month), 
 
 Only the cards are taken from the legacy database, by hand: their 4-digit code and RFID number. Residents come from the dormitory's own resident list. Open visits, events and visit history are not moved; `TIRAN.GDB` is kept as a read-only archive. Plan about one hour; the gates keep working during the cutover except for about one minute in step 7.
 
-1. **Export the cards** on the legacy PC (Firebird running): copy `install/export_cards.sql` from the release package to the F: pendrive, then in a command prompt:
+1. **Export the cards** on the legacy PC (Firebird running, the F: pendrive plugged in): open a command prompt (cmd.exe) and paste this one line, which is also the last line of `install/export_cards.cmd` in the release package:
 
 ```text
-cd /d "C:\Program Files\Firebird\Firebird_2_0\bin"
-isql -user SYSDBA -password masterkey "C:\Program Files\Jantar\TiranData\TIRAN.GDB" -i F:\export_cards.sql
+>"%TEMP%\export_cards.sql" echo SET HEADING OFF;& >>"%TEMP%\export_cards.sql" echo SELECT 'code;rfid' FROM RDB$DATABASE;& >>"%TEMP%\export_cards.sql" echo SELECT CASE WHEN CAST(CODE AS INTEGER) ^< 10 THEN '000' WHEN CAST(CODE AS INTEGER) ^< 100 THEN '00' WHEN CAST(CODE AS INTEGER) ^< 1000 THEN '0' ELSE '' END ^|^| CAST(CODE AS INTEGER) ^|^| ';' ^|^| CAST(CARD AS INTEGER) FROM USERS WHERE CODE IS NOT NULL AND CARD IS NOT NULL AND CAST(CARD AS INTEGER) ^> 0 ORDER BY CAST(CODE AS INTEGER);& "C:\Program Files\Firebird\Firebird_2_0\bin\isql.exe" -user SYSDBA -password masterkey "C:\Program Files\Jantar\TiranData\TIRAN.GDB" -i "%TEMP%\export_cards.sql" -o F:\cards_output.txt
 ```
 
-   This writes `F:\cards.csv`: the line `code;rfid`, then one line per card, for example `0123;15863936` (card code with leading zeros; RFID number in decimal). Cards without an RFID number are left out.
+   This writes `F:\cards_output.txt`: the line `code;rfid`, then one line per card, for example `0123;15863936` (card code with leading zeros; RFID number in decimal). Cards without an RFID number are left out.
 
 2. **Prepare the two Excel files** (`03_User_Guide.md`, section 6), on any PC:
-   - `cards.xlsx` from `cards.csv`, columns `code`, `rfid`, `type`, `access`: type PERMANENT for resident cards, TEMPORARY for visitor cards; access ALL unless a card must have F\_ONLY, L\_ONLY or NONE. Leave out cards that are no longer used. Each card code and each RFID number may appear only once.
+   - `cards.xlsx` from `cards_output.txt`, columns `code`, `rfid`, `type`, `access`: type PERMANENT for resident cards, TEMPORARY for visitor cards; access ALL unless a card must have F\_ONLY, L\_ONLY or NONE. Leave out cards that are no longer used. Each card code and each RFID number may appear only once.
    - `residents.xlsx` from the resident list, columns `name`, `room`, `card_code` (the 4-digit code of the resident's card). Each `room` must be one of the 196 rooms in `app/rooms.txt` of the release package (upper / lower case does not matter); otherwise the import stops at that row.
    - Write down the visitors who are inside at the moment of the cutover (card code, name, host, departure or "no end"); they are checked in again in step 8.
 3. **Stop the legacy system**: close Tiran1 and FrontDesk; in Services stop the services that run `TiranServiceV6.exe` and `TiranServerV6.exe` and set their start type to Disabled.

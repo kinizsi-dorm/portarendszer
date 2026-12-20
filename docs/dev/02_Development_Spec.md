@@ -1334,9 +1334,9 @@ Update: stop the service, replace the program files, start the service; new SQL 
 
 ## 15. Legacy card export (manual, not built)
 
-There is no migration tool. At cutover the site owner exports the card code and RFID number of every legacy card with `install/export_cards.sql` (shipped unchanged), turns the CSV into the Excel files of section 12 by hand (adding `type`, `access` and the residents from the dormitory's own list) and loads them with the Excel import. Residents, open visits, events and visit history are not migrated; `TIRAN.GDB` is kept read-only as the archive. The steps are in `01_System_Setup.md`, section 6.
+There is no migration tool. At cutover the site owner exports the card code and RFID number of every legacy card with the isql command in `install/export_cards.cmd` (shipped unchanged), turns `F:\cards_output.txt` into the Excel files of section 12 by hand (adding `type`, `access` and the residents from the dormitory's own list) and loads them with the Excel import. Residents, open visits, events and visit history are not migrated; `TIRAN.GDB` is kept read-only as the archive. The steps are in `01_System_Setup.md`, section 6.
 
-`install/export_cards.sql` writes `F:\cards.csv`: a header line `code;rfid`, then one line per card with the 4-digit code (leading zeros kept) and the decimal RFID number; cards with an empty or 0 RFID number are left out. The developer builds nothing for this section.
+The command in `install/export_cards.cmd` writes `F:\cards_output.txt`: a header line `code;rfid`, then one line per card with the 4-digit code (leading zeros kept) and the decimal RFID number; cards with an empty or 0 RFID number are left out. The developer builds nothing for this section.
 
 ## 16. Acceptance tests
 
@@ -1416,7 +1416,7 @@ Every input file exists once, at the repository path below (the first column is 
 | `hw/ctrl1.json`, `hw/ctrl2.json`, `hw/ctrl3.json` | `src/JantarAC.Service/hw/` | The 28 full-download steps per controller, captured from the legacy download of 18 Dec 2026 (section 6) |
 | `jantar_test_vectors.json` | `tests/Jantar.Driver.Tests/` | Captured requests with their exact bytes on the wire, replies, and event records with decoded values (section 5) |
 | `install/rooms.txt` | `src/JantarAC.Service/rooms.txt` (copied to the publish output) | The 196 room names of the site, one per line, UTF-8, taken unchanged from the dormitory's list; loaded into `rooms` (section 6, “Startup”) |
-| `install/export_cards.sql` | `install/` | The isql script that exports legacy card codes and RFID numbers to `F:\cards.csv` (section 15) |
+| `install/export_cards.cmd` | `install/` | The one-line isql command that exports legacy card codes and RFID numbers to `F:\cards_output.txt` (section 15) |
 
 Format of `hw/ctrl{c}.json`: `{"controller": c, "source": "<text>", "steps": [ ...28 steps... ]}`. Format of a step: `{"step": "clear" | "write" | "read", "payload": "03 03"}` with the payload as hex bytes separated by spaces, or `{"step": "card_table"}` / `{"step": "set_clock"}` without payload.
 

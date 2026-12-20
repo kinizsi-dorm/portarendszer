@@ -26,7 +26,7 @@ A dormitory uses three Jantar access controllers (two turnstile gates and a key 
 | `hw/ctrl1.json`, `hw/ctrl2.json`, `hw/ctrl3.json` | The 28 full-download steps per controller, replayed byte for byte. |
 | `jantar_test_vectors.json` | Captured requests, replies and event records for the driver unit tests. |
 | `install/rooms.txt` | The 196 room names of the site, one per line (UTF-8). Ship it unchanged as `src/JantarAC.Service/rooms.txt`, copied to the publish output; it fills the `rooms` table (spec section 6, “Startup”). Do not normalise the names. |
-| `install/export_cards.sql` | isql script the site owner runs by hand to export legacy card codes and RFID numbers (section 15); ship it unchanged in `install/`. Nothing is built for it. |
+| `install/export_cards.cmd` | One-line isql command the site owner pastes into a command prompt by hand to export legacy card codes and RFID numbers (section 15); ship it unchanged in `install/`. Nothing is built for it. |
 
 If two files disagree, `02_Development_Spec.md` wins, except for door and reader frames, where `04_Door_Control_Findings.md` wins. Report every disagreement you find in `DECISIONS.md`.
 

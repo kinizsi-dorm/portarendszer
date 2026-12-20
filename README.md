@@ -7,7 +7,7 @@ One Windows service (`JantarAC`) that drives the three Jantar controllers on COM
 | `src/Jantar.Driver` | Serial protocol: frames, checksums, codecs, `JantarClient` |
 | `src/JantarAC.Service` | Service: database, hardware worker, web API, WebSocket, UI (`wwwroot`), `init-admin` |
 | `tests/` | xUnit tests (driver vectors, fake controller, database, API) |
-| `install/` | `install.ps1`, `uninstall.ps1`, `export_cards.sql` |
+| `install/` | `install.ps1`, `uninstall.ps1`, `export_cards.cmd` |
 | `docs/dev/` | Development documents: agent prompt, system setup, specification, user guide, door control findings, UI mockup |
 | `build/release/` | The built release: `app/` (program) and `install/` (scripts) |
 
@@ -36,7 +36,7 @@ The release folder `build/release` has the published files in `app\` and a copy 
 release\app\...            (published files)
 release\install\install.ps1
 release\install\uninstall.ps1
-release\install\export_cards.sql
+release\install\export_cards.cmd
 ```
 
 On the target PC, in PowerShell as administrator:
