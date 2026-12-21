@@ -8,7 +8,7 @@ Choices made where the specification (`docs/dev/02_Development_Spec.md`) leaves 
 | --- | --- | --- | --- |
 | 1 | `04_Door_Control_Findings.md` vs spec section 6 | None found in frames or order: spec 6 already follows the findings (gate commands write every door of the controller in ascending order, func 02/03 for permanent open, no status read after a command). | No change. |
 | 2 | `04_Door_Control_Findings.md` section 7 item 6 vs spec section 4 | Legacy `hdr` values come from two counters; v1 uses one counter. | Spec wins (the controller only echoes `hdr`); tests compare frames with the vector's `hdr`. |
-| 3 | User guide appendix vs the owner's wish for short texts | The appendix lists both "Card (free temporary)" and "Card", "Host (search by name or room)" and "Host", "Card code (free PERMANENT cards)" and "Card code (field)", "Reason (required)". | The short labels of the same appendix are used (Card / Kártya, Host / Vendéglátó, Card code / Kártyakód, Reason / Indok); password and log-days labels have no parenthesised remarks either. |
+| 3 | User guide appendix vs the owner's wish for short texts | The appendix lists both "Card (free temporary)" and "Card", "Host (search by name or room)" and "Host", "Card code (free PERMANENT cards)" and "Card code (field)", "Reason (required)". | The short labels of the same appendix are used (Card / Kártya, Host / Vendégfogadó, Card code / Kártyakód, Reason / Indok); password and log-days labels have no parenthesised remarks either. |
 | 4 | `docs/dev/assets/ui_mockup.html` vs spec 9/10 | Mockup shows a text room field, no Validity tick box, Hungarian Log page, short dates. | Spec wins (searchable room dropdown, Validity tick box, English Log page, `YYYY-MM-DD HH:mm`). |
 
 ## Driver (`src/Jantar.Driver`)
@@ -61,3 +61,5 @@ Choices made where the specification (`docs/dev/02_Development_Spec.md`) leaves 
 11. Server-paged lists (Cards, Visits, Log) sort the loaded page in the browser; the server order is code (Cards) and newest first (Visits, Log), as the API defines no sort parameter.
 12. The Log page has a Refresh button, because it does not update live; its action filter is grouped into passages and actions.
 13. Dialogs dim the page behind them with a light backdrop (no shadow other than under the dialog itself).
+14. Open guest cards per host (`open_day`, `open_night` of `GET /api/residents`) are shown in the host picker, the FrontDESK resident panel and the Admin resident list. The limit of 3 DAY and 1 NIGHT is a fixed UI constant, not a setting; reaching it for the chosen type shows a red bar and never blocks **Save**.
+15. The Hungarian term for host is "Vendégfogadó" (owner's choice); English stays "Host".

@@ -146,10 +146,13 @@ public static class ResidentRepo
 {
     private const string Select =
         "SELECT r.id, r.name, r.room, r.card_id, c.code AS card_code, COALESCE(v.n, 0) AS visits_30d, " +
+        "COALESCE(o.d, 0) AS open_day, COALESCE(o.n, 0) AS open_night, " +
         "r.ban_until, r.ban_note, (r.photo IS NOT NULL) AS has_photo, r.note " +
         "FROM residents r LEFT JOIN cards c ON c.id = r.card_id " +
         "LEFT JOIN (SELECT host_id, COUNT(*) AS n FROM visits WHERE category = 'VISITOR' AND host_id IS NOT NULL " +
-        "AND arrival >= datetime('now','localtime','-30 days') GROUP BY host_id) v ON v.host_id = r.id";
+        "AND arrival >= datetime('now','localtime','-30 days') GROUP BY host_id) v ON v.host_id = r.id " +
+        "LEFT JOIN (SELECT host_id, SUM(visit_type = 'DAY') AS d, SUM(visit_type = 'NIGHT') AS n FROM visits " +
+        "WHERE category = 'VISITOR' AND host_id IS NOT NULL AND out_at IS NULL GROUP BY host_id) o ON o.host_id = r.id";
 
     /// <summary>All residents sorted by name (Note included; omitted from JSON when null).</summary>
     public static List<ResidentRow> List(SqliteConnection c, SqliteTransaction? tx = null) =>

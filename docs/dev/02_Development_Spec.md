@@ -15,7 +15,7 @@ v1 replaces the legacy programs TiranService, Tiran1 and FrontDesk and their Fir
 | Controllers | Event polling, global anti-passback between the two gates, clock sync every 300 s, full download (configuration and card table) |
 | Cards | Add (RFID number read at a reader or typed), delete, set access level, Excel import (also used once at cutover, section 15) |
 | Residents | Create, edit, delete, room chosen from the fixed room list, photo, link to a card, Excel import, visitor ban with reason, the two counters “F side inside” and “L side inside” (totals only) |
-| Visits | Check-in form (VISITOR or WORKER), host picker with 30-day visit count and ban warning, active list, check-out |
+| Visits | Check-in form (VISITOR or WORKER), host picker with 30-day visit count, open guest cards and the ban and limit warnings, active list, check-out |
 | Doors | Control menu: one-time open and permanent open (on / off) per gate (F, L), disable and enable each of the 5 readers (section 6, “Door and reader commands”) |
 | Events | Live feed; searchable history on the Log page |
 | Platform | Two roles (ADMIN, PORTA), user management (only ADMIN sets passwords), business log of actions and passages (Log page), technical log files with levels 0, 1, 3 and 10, English UI with a Hungarian language file, daily backup, settings page |
@@ -38,6 +38,7 @@ Temporary-card workflow of the legacy program (only visitor cards are used), mac
 | Access level of new cards | ALL; F\_ONLY and L\_ONLY exist but are rarely used |
 | Broken or lost card | Deleted (hard delete); there is no card status |
 | Visitor ban | Only a warning to PORTA; never blocks a check-in |
+| Open guest card limit | 3 DAY and 1 NIGHT open visits per host; only a warning to PORTA; never blocks a check-in |
 | Business rules | Enforced by the API and UI, not by database triggers |
 | Names in code | Short English identifiers everywhere; every UI text comes from an i18n key |
 | UI | Plain and utilitarian, as `assets/ui_mockup.html`, with the palette of section 9; app name “KDNP Porta modul”, version “v1.0”; PORTA works only in the FrontDESK screen, ADMIN only in the Admin UI |
@@ -642,6 +643,7 @@ Also: `audit` holds the business log of user and service actions (section 6, Aud
 | RFID number and card code are unique | `409 error.card_exists` / `409 error.code_exists` |
 | At most 3008 cards | `409 error.card_limit` |
 | Visitor ban | Only shown as a warning; never blocks |
+| Open guest card limit (3 DAY, 1 NIGHT per host) | Only shown as a warning; never blocks |
 
 ### Values used in the code
 
@@ -652,6 +654,8 @@ Also: `audit` holds the business log of user and service actions (section 6, Aud
 | Card code | Text of exactly 4 digits with leading zeros (`0123`); typed and imported codes of 1-3 digits are padded |
 | Ban active | `ban_until IS NOT NULL AND ban_until >= date('now','localtime')` |
 | Visits in the last 30 days | `COUNT(*) FROM visits WHERE host_id = ? AND category = 'VISITOR' AND arrival >= datetime('now','localtime','-30 days')` |
+| Open guest cards | `open_day` / `open_night`: `COUNT(*) FROM visits WHERE host_id = ? AND category = 'VISITOR' AND out_at IS NULL`, split by `visit_type` |
+| Limit reached | For the chosen DAY / NIGHT: `open_day >= 3` or `open_night >= 1` |
 | Inside counters | `v_inside_counts`: for each resident with a card, the card's latest event with code 1 or 2 at a reader with a gate (F or L; key pickup ignored), latest by controller time then id. An entry (code 1) counts the resident inside on that gate's side; an exit (code 2) or no event counts nowhere. Because anti-passback is global, a card that entered at F and left at L is outside. The view returns one row per gate with residents inside; a missing gate means 0. |
 
 ### DDL (`sql/001_init.sql`)
@@ -1026,9 +1030,10 @@ There is no doors panel on this screen; door commands are in the Control menu.
 ### Host picker
 
 - One dropdown that opens the full resident list (sorted by name) and filters as PORTA types part of a name or room.
-- Each entry: name · room · “n visits / 30 days” (VISITOR check-ins with this host in the last 30 days).
+- Each entry: name · room · “n visits / 30 days” (VISITOR check-ins with this host in the last 30 days) · “Now: d day, n night” (open visits with this host).
 - A resident with an active visitor ban shows a red badge “No visitors until YYYY-MM-DD”. After choosing such a resident, a red bar under the field shows “No visitors until {date}: {reason}”.
-- The warning never blocks; **Save** works as usual.
+- When the chosen resident already has 3 open DAY visits and DAY is chosen, or 1 open NIGHT visit and NIGHT is chosen, a red bar under the field shows “Limit reached: max 3 day and 1 night guest cards”. It is re-checked when DAY / NIGHT changes.
+- The warnings never block; **Save** works as usual.
 
 ### Check-out
 
@@ -1038,7 +1043,7 @@ There is no doors panel on this screen; door commands are in the Control menu.
 
 - Two counters above the list: **F side inside: n** and **L side inside: m** (section 7, “Inside counters”; totals only). They change with every entry and exit event. There are no other statistics in v1.
 - Search box (name, room or card code) and a table: photo thumbnail, name, room, card code, ban badge with end date. There is no location column. Sorted by name, 50 rows per page in the browser.
-- A click on a row selects it and shows a panel below the list: large photo, name, room, card code, and the button **Ban visitors**. Nothing else can be edited here.
+- A click on a row selects it and shows a panel below the list: large photo, name, room, card code, “Now: d day, n night”, and the button **Ban visitors**. Nothing else can be edited here.
 - **Ban visitors** dialog, title “Ban visitors – {name} ({room})”: end date (default today + 1 month, editable, today or later), reason (required, max 200 characters), the hint “The ban cannot be lifted; it ends by itself on the end date. A new ban overwrites the previous one.”, **Cancel**, **Save**. A ban is never lifted: it ends by itself after its end date.
 
 ## 10. Admin UI (ADMIN)
@@ -1072,7 +1077,7 @@ The Admin UI (`admin.html`) replaces Tiran1. ADMIN lands here after login. Layou
 ### Residents
 
 - Toolbar: **New**, **Edit**, **Delete**, search box; **Import from Excel** under the list.
-- Table: photo thumbnail, name, room, card code, visits in the last 30 days.
+- Table: photo thumbnail, name, room, card code, visits in the last 30 days, guest cards now (“d day, n night”).
 - Resident dialog (“New resident” / “Edit resident”): photo on the left (click to choose a JPEG or other image, scaled in the browser; **Remove photo** under it), then name (required, max 60), room (required; a searchable dropdown of the names in `rooms`, in file order, that filters as ADMIN types; no free text; there is no separate floor or place field), card code (picker of free PERMANENT cards, i.e. PERMANENT cards without a resident, plus the resident's own card and “none”), note (optional, max 200). The dialog has no ban fields: a visitor ban is set only by PORTA on the FrontDESK Residents tab. Resident changes are never written to the controllers and need no download.
 - **Delete**: the card becomes free; events keep the name snapshot; visits keep the visitor name, and their host becomes empty.
 
@@ -1119,7 +1124,7 @@ Role PORTA means PORTA and ADMIN.
 | `POST /api/visits/{id}/checkout` | PORTA | - | 204 |
 | `GET /api/visits` | ADMIN | `from, to, category, open, q, page` | paged visits incl. `in_by_name, out_at, out_by_name` |
 | `GET /api/cards/free` | PORTA | - | `id, code` of `v_free_cards` |
-| `GET /api/residents` | PORTA | - | `id, name, room, card_id, card_code, visits_30d, ban_until, ban_note, has_photo`, sorted by name, not paged; the browser filters and pages it; used by the host picker and both resident lists |
+| `GET /api/residents` | PORTA | - | `id, name, room, card_id, card_code, visits_30d, open_day, open_night, ban_until, ban_note, has_photo`, sorted by name, not paged; the browser filters and pages it; used by the host picker and both resident lists |
 | `GET /api/residents/inside` | PORTA | - | `f, l`: the two inside counters from `v_inside_counts` (0 when the view has no row for that gate) |
 | `GET /api/residents/{id}/photo` | PORTA | - | `image/jpeg` or 404 |
 | `PUT /api/residents/{id}/ban` | PORTA | `until` (date), `note` (required) | 204; the only way to set `ban_until` and `ban_note` |
@@ -1253,6 +1258,7 @@ Only `log_keep_days` needs a service restart (it is applied at start); the other
 | UI colours | The palette of section 9 | Approved design |
 | Preselected reader of **Read at** in the card dialog | Key pickup (3/1); any reader in use can be chosen | Dialog default |
 | Host visit count period | 30 days | Shown in the label “n visits / 30 days” |
+| Open guest card limit per host | 3 DAY, 1 NIGHT | Warning only; fixed in the UI, no setting |
 | Anti-passback: maximum age of an event that is still propagated | 60 s | Prevents a backlog after downtime from rewriting states |
 | Check-in / check-out write order, card table chunk size, card limit | controllers 3, 2, 1; 96 bytes; 3008 | Protocol and controller memory |
 | PORTA login session | never expires | The reception PC stays logged in across shifts and restarts |
@@ -1355,6 +1361,7 @@ v1 is accepted when all automated tests pass and every on-site test below passes
 - **Inside counters:** an entry at F makes `GET /api/residents/inside` return f = 1; a later exit at L of the same card gives f = 0, l = 0; a key pickup event changes nothing; a later entry at L gives l = 1.
 - **Enrollment:** a fake status block with card `0A3EC8` at reader 1 returns 671432; a different reader is ignored; 30 s without a card returns the timeout; a second request while one runs returns 409.
 - **API:** every ADMIN endpoint returns 403 for PORTA; check-in of a taken card returns 409; a VISITOR without host returns 400; a WORKER is stored with host and visit type null; `PUT /api/residents/{id}` leaves the ban unchanged; a ban ending yesterday returns 400; a type change of a card held by a resident returns 409 `error.card_in_use`; a code-only change of a card sets no download pending.
+- **Open guest cards:** `GET /api/residents` returns `open_day` and `open_night` per host, counting only VISITOR visits that are not checked out; a checked-out visit, a WORKER visit and another host's visit are not counted.
 - **Rooms:** the first start with an empty `rooms` table loads the 196 names of `rooms.txt` in file order (including `LMozgássérült` unchanged); a second start adds nothing; `POST /api/residents` with a room not in the list returns 400 `error.invalid`.
 - **Excel import:** a resident row whose room is not in the list returns 400 `error.import_room` with its row number and saves nothing; `l601` is stored as `L601`; a resident row whose `card_code` matches no PERMANENT card without a resident returns 400 `error.import_card_code` with its row number and saves nothing; a card row with code `123` is stored as `0123`.
 - **i18n:** `hu.json` has every key of `en.json` except `log.*` and `action.*`; the Log page shows English texts with the language set to `hu`.
@@ -1377,6 +1384,7 @@ v1 is accepted when all automated tests pass and every on-site test below passes
 - [ ] Check-out: the card is denied at once and is back in the dropdown.
 - [ ] Host picker filters by typed name and room, shows the 30-day count; a banned resident shows the red warning and the check-in still saves.
 - [ ] PORTA sets a ban with a reason; the host picker shows the warning until the end date.
+- [ ] Host picker shows “Now: d day, n night”; with 3 open DAY (or 1 open NIGHT) visits the red limit bar appears for that type and the check-in still saves; after a check-out the count goes down.
 - [ ] Residents tab: a resident who enters at F raises “F side inside” by 1; after an exit at either gate it goes back.
 - [ ] Read card in the card dialog at the key pickup reader fills the RFID number within 1 s; no card in 30 s gives the timeout message.
 - [ ] Add a card, Send to controllers: the new card works and all other cards still work.

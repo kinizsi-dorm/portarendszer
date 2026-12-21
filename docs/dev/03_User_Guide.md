@@ -63,9 +63,11 @@ If the message "Card no longer free" appears, another user has just given out th
 
 ### Choosing the host
 
-Each resident in the host list shows name, room and the number of visits received in the last 30 days, for example `Szabó Éva · L601 · 3 visits / 30 days`.
+Each resident in the host list shows name, room and the number of visits received in the last 30 days, and how many guest cards are out for them now, for example `Szabó Éva · L601 · 3 visits / 30 days · Now: 2 day, 0 night`.
 
 A resident who is banned from receiving visitors shows a red badge "No visitors until YYYY-MM-DD". When you choose such a resident, a red bar under the field shows the end date and the reason. This is a warning only: the system still lets you save the visit, and the decision is yours.
+
+A resident may have at most 3 day and 1 night guest cards out at once. If the chosen resident already has 3 day cards and you choose DAY, or 1 night card and you choose NIGHT, a red bar shows "Limit reached: max 3 day and 1 night guest cards". This is also only a warning.
 
 ### Checking a visitor out
 
@@ -100,7 +102,7 @@ The bottom panel shows the last 50 passages, newest first: time, reader, event, 
 
 At the top two counters show how many residents are inside: **F side inside** and **L side inside**. A resident counts on the side of the gate where they last entered; after an exit at either gate they are outside. The counters are totals only; the list does not show where each resident is. Passages made while a card was not yet in the system, or through an opened gate without a card, are not seen, so the counters are a good estimate, not a head count.
 
-Search by name, room or card code. The table shows photo, name, room, card code and any visitor ban. Click a row: the large photo and the button **Ban visitors** appear below the list.
+Search by name, room or card code. The table shows photo, name, room, card code and any visitor ban. Click a row: the large photo, the guest cards out now and the button **Ban visitors** appear below the list.
 
 Reception cannot change resident data, with one exception: the visitor ban.
 
@@ -133,7 +135,7 @@ If **Read at** says "Card already registered", the card is already in the system
 
 ### Residents
 
-The list shows photo, name, room, card code and the visits received in the last 30 days.
+The list shows photo, name, room, card code, the visits received in the last 30 days and the guest cards out now.
 
 - **New / Edit**: photo, name, room (choose it from the room list: open the list or type part of the name, for example `L601`; other values cannot be entered), card code (a free PERMANENT card, chosen by code), note. The visitor ban is not set here but by reception on the Residents tab (section 4). The photo is resized automatically before upload.
 - **Delete** when a resident moves out: the card becomes free; the history keeps the name.
@@ -251,8 +253,8 @@ The Hungarian language file uses these labels. They follow the approved design (
 | Card code (field) | Kártyakód |
 | RFID number | RFID-szám |
 | Name | Név |
-| Host | Vendéglátó |
-| Host (search by name or room) | Vendéglátó (keresés névre vagy szobára) |
+| Host | Vendégfogadó |
+| Host (search by name or room) | Vendégfogadó (keresés névre vagy szobára) |
 | Room | Szoba |
 | Visit type | Típus |
 | Category | Kategória |
@@ -264,6 +266,9 @@ The Hungarian language file uses these labels. They follow the approved design (
 | Check out | Kiléptet |
 | Card no longer free | A kártya már nem szabad |
 | n visits / 30 days | n látogatás / 30 nap |
+| Now: d day, n night | Most: d nappali, n éjszakai |
+| Limit reached: max 3 day and 1 night guest cards | Limit elérve: max 3 nappali és 1 éjszakai vendégkártya |
+| Guest cards now (column) | Vendégkártyák most |
 | No visitors until {date}: {reason} | Vendégfogadás tiltva {date}-ig: {reason} |
 | Ban visitors | Vendégfogadás tiltása |
 | Ban end date | Tiltás vége |

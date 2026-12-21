@@ -61,7 +61,7 @@ public sealed class CardRecordRow
     public string? Expiry { get; set; }
 }
 
-/// <summary>GET /api/residents row: id, name, room, card_id, card_code, visits_30d, ban_until, ban_note, has_photo.
+/// <summary>GET /api/residents row: id, name, room, card_id, card_code, visits_30d, open_day, open_night, ban_until, ban_note, has_photo.
 /// Note is omitted from JSON when null.</summary>
 public sealed class ResidentRow
 {
@@ -71,6 +71,9 @@ public sealed class ResidentRow
     public long? CardId { get; set; }
     public string? CardCode { get; set; }
     [JsonPropertyName("visits_30d")] public int Visits30d { get; set; }
+    /// <summary>Open VISITOR visits (not checked out) with this host, DAY and NIGHT.</summary>
+    public int OpenDay { get; set; }
+    public int OpenNight { get; set; }
     public string? BanUntil { get; set; }
     public string? BanNote { get; set; }
     public bool HasPhoto { get; set; }

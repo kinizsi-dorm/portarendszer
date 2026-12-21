@@ -159,6 +159,30 @@ public class RepoTests
     }
 
     [Fact]
+    public void Open_day_and_night_count_only_open_visitor_rows_of_the_host()
+    {
+        using var t = new TestDb();
+        using var c = t.Open();
+        var host = Resident(c, "Host");
+        var other = Resident(c, "Aaa");
+        var now = Clock.Format(DateTime.Now);
+        long V(string cat, long h, string? type) => VisitRepo.Insert(c, null, new NewVisit
+            { Category = cat, Name = "n", HostId = h, VisitType = type, Arrival = now });
+        V("VISITOR", host, "DAY");
+        V("VISITOR", host, "DAY");
+        var closed = V("VISITOR", host, "DAY");
+        V("VISITOR", host, "NIGHT");
+        V("WORKER", host, null);
+        V("VISITOR", other, "NIGHT");
+        c.Execute("UPDATE visits SET out_at = @now WHERE id = @closed", new { now, closed });
+        var h = ResidentRepo.Get(c, null, host)!;
+        Assert.Equal((2, 1), (h.OpenDay, h.OpenNight));
+        var o = ResidentRepo.Get(c, null, other)!;
+        Assert.Equal((0, 1), (o.OpenDay, o.OpenNight));
+        Assert.Contains("\"open_day\":2,\"open_night\":1", JsonSerializer.Serialize(h, Json));
+    }
+
+    [Fact]
     public void Resident_update_keeps_ban_and_photo_and_json_shape()
     {
         using var t = new TestDb();
@@ -179,7 +203,7 @@ public class RepoTests
         Assert.Empty(CardRepo.FreePermanent(c));
         ResidentRepo.ClearPhoto(c, null, id);
         Assert.False(ResidentRepo.List(c).Single().HasPhoto);
-        Assert.Equal(new[] { "id", "name", "room", "card_id", "card_code", "visits_30d", "ban_until", "ban_note", "has_photo", "note" },
+        Assert.Equal(new[] { "id", "name", "room", "card_id", "card_code", "visits_30d", "open_day", "open_night", "ban_until", "ban_note", "has_photo", "note" },
             JsonProps(ResidentRepo.List(c).Single()));
         ResidentRepo.SetBan(c, null, id, null, null);
         Assert.Null(ResidentRepo.Get(c, null, id)!.BanUntil);
