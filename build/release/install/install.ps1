@@ -10,11 +10,14 @@ $DataDir = 'C:\ProgramData\JantarAC'
 $Exe     = "$AppDir\JantarAC.Service.exe"
 $Edge    = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 
-if (Get-Service -Name JantarAC -ErrorAction SilentlyContinue) {
-    throw 'Service JantarAC already exists. Use the update procedure instead.'
-}
 if (-not (Test-Path -LiteralPath $Source)) {
     throw "Source folder not found: $Source"
+}
+$svc = Get-Service -Name JantarAC -ErrorAction SilentlyContinue
+if ($svc -and $svc.Status -ne 'Stopped') {
+    Write-Host 'Service JantarAC already exists, stopping it...'
+    Stop-Service -Name JantarAC -Force
+    $svc.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(60))
 }
 
 Write-Host '1/5 Copying program files...'
@@ -27,16 +30,26 @@ foreach ($d in @('', 'Backup', 'Logs', 'Keys')) {
 }
 
 Write-Host '3/5 Creating the first administrator...'
-do {
-    $user = (Read-Host 'First administrator username').Trim()
-} while ($user -eq '')
-& $Exe init-admin $user
-if ($LASTEXITCODE -ne 0) { throw "init-admin failed (exit code $LASTEXITCODE)." }
+if ($svc) {
+    Write-Host 'Service JantarAC already exists, skipping.'
+} else {
+    do {
+        $user = (Read-Host 'First administrator username').Trim()
+    } while ($user -eq '')
+    & $Exe init-admin $user
+    # Exit code 1: the user exists from an earlier, interrupted installation
+    if ($LASTEXITCODE -eq 1) {
+        Write-Host "Continuing with the existing user '$user' (password unchanged)."
+    } elseif ($LASTEXITCODE -ne 0) {
+        throw "init-admin failed (exit code $LASTEXITCODE)."
+    }
+}
 
 Write-Host '4/5 Registering and starting the service...'
-# \" makes PowerShell 5.1 pass literal quotes to sc.exe (path contains spaces)
-sc.exe create JantarAC binPath= "\`"$Exe\`"" start= auto DisplayName= "Jantar Access Control"
-if ($LASTEXITCODE -ne 0) { throw "sc create failed (exit code $LASTEXITCODE)." }
+if (-not $svc) {
+    # New-Service, not sc.exe create: PowerShell 5.1 splits the quoted path at its space
+    New-Service -Name JantarAC -BinaryPathName "`"$Exe`"" -StartupType Automatic -DisplayName 'Jantar Access Control' | Out-Null
+}
 sc.exe failure JantarAC reset= 86400 actions= restart/60000/restart/60000/restart/60000
 if ($LASTEXITCODE -ne 0) { throw "sc failure failed (exit code $LASTEXITCODE)." }
 sc.exe start JantarAC
