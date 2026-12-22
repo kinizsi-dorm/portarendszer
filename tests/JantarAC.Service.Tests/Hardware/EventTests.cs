@@ -111,6 +111,28 @@ public sealed class EventTests : IDisposable
     }
 
     [Fact]
+    public async Task An_event_with_an_invalid_time_is_stored_with_zero_time_and_the_next_events_arrive()
+    {
+        LoadApbCard(2, 0x123456, 0x82);
+        await _r.Start();
+
+        var t = Now().AddMinutes(-5);
+        _r.Bus[1].AddRecord(Fake.Bytes("00 00 00 01 01 12 34 56")); // month 0, day 0, reader 1, entry
+        _r.Bus[1].AddEvent(t, 1, 1, 0x00ABCD);
+        await Poll(1);
+        await Poll(1);
+
+        Assert.Equal(["07 60", "07 50"], _r.Bus[1].Payloads); // confirmed
+        Assert.Equal(0, _r.Bus[1].QueuedEvents);
+        Assert.True(_r.Worker.GetLive(1).Online);
+        using (var c = _r.Open())
+            Assert.Equal(["1899-12-30 00:00:00", JantarAC.Service.Data.Clock.Format(t)], c.Query<string>("SELECT time FROM events ORDER BY id"));
+        Assert.Equal(2, _r.Messages<WsEvent>().Count);
+        Assert.Contains(_r.Lines, l => l.Level == 1 && l.Text.Contains("invalid time") && l.Text.EndsWith("00 00 00 01 01 12 34 56"));
+        Assert.Empty(_r.Bus[2].Frames); // zero time is older than 60 s: no anti-passback
+    }
+
+    [Fact]
     public async Task Door_state_from_the_poll_header_sends_one_doors_message_per_change()
     {
         await _r.Start();
@@ -194,6 +216,21 @@ public sealed class EventTests : IDisposable
         Assert.Equal(["07 60"], _r.Bus[1].Payloads);
         Assert.Equal(0x81, _r.Bus[2].Read(0x08001C, 1)[0]);
         Assert.Empty(_r.AuditRows());
+    }
+
+    [Fact]
+    public async Task Entry_with_a_button_number_in_the_code_byte_is_stored_as_1_and_propagated()
+    {
+        LoadApbCard(2, 0x123456, 0x82);
+        await _r.Start();
+
+        _r.Bus[1].AddEvent(Now(), 1, 0x99, 0x123456); // bit 7, button 3, code 1
+        _r.Bus[1].AddEvent(Now(), 1, 0x98, 0x654321); // bit 7, button 3, code 0: CardX
+        await Poll(1);
+
+        using (var c = _r.Open())
+            Assert.Equal([1L, 16L], c.Query<long>("SELECT code FROM events ORDER BY id"));
+        Assert.Equal(["08 12 34 56", "06 08 00 18 00 05", "05 08 00 1C 00 01 81"], _r.Bus[2].Payloads);
     }
 
     [Fact]

@@ -103,11 +103,37 @@ public sealed class DoorTests : IDisposable
 
         var frames = await Command(() => _r.Doors.GateHold(2, true, Porta));
 
-        AssertFrames(frames, 2, F(1, 2), F(2, 2), F(3, 2), F(4, 2));
-        var a = Assert.Single(_r.AuditRows());
+        AssertFrames(frames, 2, F(1, 2), F(2, 2), F(2, 2), F(2, 2), F(3, 2), F(4, 2)); // door 2: 3 attempts
+        var a = Assert.Single(_r.AuditRows("GATE_HOLD_ON"));
         Assert.Equal(("GATE_HOLD_ON", "L gate", false), (a.Action, a.Place, a.Ok));
         Assert.Contains("door 2", a.Details);
-        Assert.Contains(_r.Lines, l => l.Level == 1 && l.Text.Contains("door 2 GATE_HOLD_ON failed"));
+        Assert.Single(_r.Lines, l => l.Level == 1 && l.Text.Contains("door 2 GATE_HOLD_ON failed"));
+    }
+
+    [Fact]
+    public async Task A_door_that_answers_on_the_third_attempt_is_ok()
+    {
+        await _r.Start();
+        int n = 0;
+        _r.Bus[1].NoReplyWhen = f => f.Hex == F(1, 8) && ++n < 3;
+
+        var frames = await Command(() => _r.Doors.ReaderDisabled(1, true, Porta));
+
+        AssertFrames(frames, 1, F(1, 8), F(1, 8), F(1, 8));
+        Assert.True(Assert.Single(_r.AuditRows()).Ok);
+        Assert.Equal(0x01, _r.Bus[1].Disabled);
+    }
+
+    [Fact]
+    public async Task A_command_without_COM1_sends_nothing_and_writes_one_failed_audit_row()
+    {
+        await _r.Start();
+        _r.Bus.Broken = true;
+
+        Assert.Empty(await Command(() => _r.Doors.GateOpen(1, Porta)));
+
+        Assert.False(Assert.Single(_r.AuditRows("GATE_OPEN")).Ok);
+        Assert.Single(_r.Lines, l => l.Text.Contains("door 1 GATE_OPEN failed"));
     }
 
     [Fact]

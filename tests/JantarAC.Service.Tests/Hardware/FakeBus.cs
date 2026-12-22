@@ -149,8 +149,8 @@ public sealed class FakeController(byte address)
     private readonly Lock _lock = new();
     private readonly List<Frame> _frames = [];
     private readonly Dictionary<int, byte> _memory = [];
-    private readonly Queue<(DateTime Time, int Reader, int Code, int Rfid)> _events = new();
-    private List<(DateTime Time, int Reader, int Code, int Rfid)> _pending = [];
+    private readonly Queue<byte[]> _events = new();
+    private List<byte[]> _pending = [];
     private int? _lastToggle;
 
     public byte Address { get; } = address;
@@ -209,9 +209,13 @@ public sealed class FakeController(byte address)
         }
     }
 
-    public void AddEvent(DateTime time, int reader, int code, int rfid)
+    public void AddEvent(DateTime time, int reader, int code, int rfid) =>
+        AddRecord([.. Fake.PackTime(time, reader), (byte)code, (byte)(rfid >> 16), (byte)(rfid >> 8), (byte)rfid]);
+
+    /// <summary>Queues an 8-byte event record as is.</summary>
+    public void AddRecord(byte[] record)
     {
-        lock (_lock) _events.Enqueue((time, reader, code, rfid));
+        lock (_lock) _events.Enqueue(record);
     }
 
     public int QueuedEvents { get { lock (_lock) return _events.Count + _pending.Count; } }
@@ -340,14 +344,7 @@ public sealed class FakeController(byte address)
             while (_pending.Count < 8 && _events.Count > 0) _pending.Add(_events.Dequeue());
         if (_pending.Count == 0 && AckEmptyPolls) return null;
         var data = new List<byte>(Status.AsSpan(0, 7).ToArray());
-        foreach (var e in _pending)
-        {
-            data.AddRange(Fake.PackTime(e.Time, e.Reader));
-            data.Add((byte)e.Code);
-            data.Add((byte)(e.Rfid >> 16));
-            data.Add((byte)(e.Rfid >> 8));
-            data.Add((byte)e.Rfid);
-        }
+        foreach (var e in _pending) data.AddRange(e);
         return [.. data];
     }
 

@@ -129,6 +129,11 @@ async function loadVisits() {
 setInterval(() => visitTable.rerender(), 30000);
 
 /* ---- check-in dialog ---- */
+// Open guest cards per host: warning only, never blocks the check-in.
+const DAY_MAX = 3;
+const NIGHT_MAX = 1;
+const openText = (r) => t('host.open', { day: r.open_day ?? 0, night: r.open_night ?? 0 });
+const limitReached = (r, type) => !!r && (type === 'NIGHT' ? (r.open_night ?? 0) >= NIGHT_MAX : (r.open_day ?? 0) >= DAY_MAX);
 let activeCheckin = null;
 
 async function openCheckin() {
@@ -149,6 +154,8 @@ async function openCheckin() {
 
   const name = h('input', { type: 'text', id: 'ci-name', maxLength: 60 });
   const banBar = h('div', { class: 'warn', role: 'status', hidden: true });
+  const limitBar = h('div', { class: 'warn', role: 'status', hidden: true, text: t('limit.bar', { day: DAY_MAX, night: NIGHT_MAX }) });
+  const paintLimit = () => { limitBar.hidden = !limitReached(host, visitType); };
   const hostCombo = combo({
     items: residents,
     id: 'ci-host',
@@ -156,7 +163,7 @@ async function openCheckin() {
     labelOf: (r) => [r.name, r.room].filter(Boolean).join(' · '),
     searchOf: (r) => r.name + ' ' + (r.room || ''),
     renderItem: (r) => [
-      h('span', {}, [r.name, r.room, t('host.visits', { n: r.visits_30d ?? 0 })].filter(Boolean).join(' · ')),
+      h('span', {}, [r.name, r.room, t('host.visits', { n: r.visits_30d ?? 0 }), openText(r)].filter(Boolean).join(' · ')),
       r.ban_until && r.ban_until >= today ? h('span', { class: 'badge' }, t('ban.badge', { date: r.ban_until })) : null,
     ],
     onChange: (r) => {
@@ -164,11 +171,12 @@ async function openCheckin() {
       const banned = r && r.ban_until && r.ban_until >= today;
       banBar.hidden = !banned;
       if (banned) banBar.textContent = t('ban.bar', { date: r.ban_until, reason: r.ban_note });
+      paintLimit();
     },
   });
-  const hostField = h('div', { class: 'field' }, h('label', { for: 'ci-host' }, t('visit.host_search')), hostCombo.el, banBar);
+  const hostField = h('div', { class: 'field' }, h('label', { for: 'ci-host' }, t('visit.host_search')), hostCombo.el, banBar, limitBar);
 
-  const typeSeg = segmented([{ value: 'DAY', label: t('visit.type.DAY') }, { value: 'NIGHT', label: t('visit.type.NIGHT') }], 'DAY', (v) => { visitType = v; });
+  const typeSeg = segmented([{ value: 'DAY', label: t('visit.type.DAY') }, { value: 'NIGHT', label: t('visit.type.NIGHT') }], 'DAY', (v) => { visitType = v; paintLimit(); });
   const typeField = h('div', { class: 'field' }, h('div', { class: 'lbl' }, t('visit.type')), typeSeg.el);
 
   const arrival = h('input', { type: 'datetime-local', id: 'ci-arrival', value: toInput(nowStr()) });
@@ -241,7 +249,7 @@ const eventTable = createTable([
   { label: t('col.event'), render: (e) => (hasKey('event.' + e.code) ? t('event.' + e.code) : t('event.other', { code: e.code })), sortable: false },
   { label: t('col.code'), render: (e) => e.card_code ?? e.card_number ?? '', sortable: false },
   { label: t('col.name'), render: (e) => (e.name || (e.card_code ? '' : t('events.unknown'))), sortable: false },
-], { pageSize: 0, rowClass: (e) => ([13, 14, 37].includes(e.code) ? 'red' : '') });
+], { pageSize: 0, rowClass: (e) => ([13, 14, 16, 37, 41].includes(e.code) ? 'red' : '') });
 document.getElementById('events-list').append(eventTable.el);
 
 async function loadEvents() {
@@ -291,6 +299,7 @@ function paintDetail() {
       h('div', { class: 'name' }, r.name),
       h('div', {}, r.room),
       h('div', {}, r.card_code || ''),
+      h('div', {}, openText(r)),
       banActive(r) ? h('div', { class: 'warn' }, t('ban.bar', { date: r.ban_until, reason: r.ban_note })) : null,
       h('button', { type: 'button', class: 'btn danger', onclick: () => openBan(r) }, t('resident.ban_button')))));
 }

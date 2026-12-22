@@ -130,13 +130,22 @@ public sealed class JantarClient
     /// <summary>
     /// <c>07 flags</c>: poll the controller's events. When the reply has no events the flags go back to 20;
     /// after storing the events call <see cref="ConfirmEvents"/>, otherwise the next poll returns them again.
+    /// An event with an impossible time is logged (level 1) and returned with <see cref="EventRecord.ZeroTime"/>.
     /// </summary>
     public EventBatch GetEvents(byte controller)
     {
         lock (_sync)
         {
             byte flags = (byte)((_flags[controller] & 0x30) | 0x40);
-            var batch = Run(controller, [CmdEvents, flags], data => EventBatch.Parse(data, _now()));
+            var batch = Run(controller, [CmdEvents, flags], data =>
+            {
+                var parsed = EventBatch.Parse(data, _now());
+                for (int i = 0; i < parsed.Events.Count; i++)
+                    if (parsed.Events[i].Time == EventRecord.ZeroTime)
+                        _log?.Invoke(1, $"ctrl {controller} event with invalid time, taken with zero time: "
+                            + FrameCodec.Hex(data.AsSpan(EventBatch.HeaderSize + i * EventRecord.Size, EventRecord.Size)));
+                return parsed;
+            });
             if (batch.Events.Count == 0)
                 _flags[controller] = InitialFlags;
             return batch;

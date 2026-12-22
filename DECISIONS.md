@@ -15,10 +15,11 @@ Choices made where the specification (`docs/dev/02_Development_Spec.md`) leaves 
 
 1. `FindCard`: the address range `080000`-`091A00` is taken inclusive, as written. A reply that is not 3 bytes (for example an ACK) is a protocol error; a 3-byte reply outside the table is "not found".
 2. `CardRecord`: the expiry date is written only when `ExpiryCheck` is true (spec 4: `00 00` when the flag is off).
-3. `PackedTime.Decode` throws `JantarProtocolException` for an impossible date (month 0, day 0, hour > 23 ...). Never seen in the captured data.
+3. An impossible date (month 0, day 0, hour > 23 ...) in an event record gives the event the zero time `1899-12-30 00:00:00` and a level 1 log line with its bytes, as the legacy program does. In the status block it stays a `JantarProtocolException`. Never seen in the captured data.
 4. A data reply with `len` = 0 is treated like an ACK by `GetEvents` (state null, flags reset to `20`).
 5. Argument checks before anything is sent: RFID and addresses fit in 3 bytes, `ReadMemory` length 1-71, `SetClock` year 2000-2255, payload length fits 16 bits.
 6. Level 10 "byte timing": each RX line carries the milliseconds from the end of the write to the last byte received.
+7. Event code byte: split as in the legacy program (spec 4), so CardX is stored as 16. The button number is dropped; bit 7 was off in all 134 captured raw events.
 
 ## Hardware worker and services (`src/JantarAC.Service/Hardware`)
 
@@ -32,6 +33,8 @@ Choices made where the specification (`docs/dev/02_Development_Spec.md`) leaves 
 8. A door command whose controller is switched off after the API accepted it sends nothing and writes its audit row with ok = 0, details `error.controller_disabled`.
 9. Polls run back to back like the legacy service; when every enabled controller is offline and waiting its 5 s, the worker waits 20 ms between checks.
 10. Timings (5 s, 10 s, 300 s, 60 s, 400 ms, 30 s) are fixed values in the code; they are internal properties only so that tests can shorten them. There is no test mode in the service.
+11. Gate and reader commands: at most 3 attempts per door, as in the legacy program. Each attempt has the same payload with the next `hdr`. No second attempt when COM1 is lost. Three failed attempts in a row also make the controller OFFLINE (spec 6). All other writes are still tried once.
+12. Events with the zero time: the unique key (controller, time, reader, code, card) keeps only one event of the same card, reader and code; every such event is in the technical log with its bytes.
 
 ## Web layer, jobs, import (`src/JantarAC.Service/Web`, `Jobs`, `Import`)
 
@@ -63,3 +66,19 @@ Choices made where the specification (`docs/dev/02_Development_Spec.md`) leaves 
 13. Dialogs dim the page behind them with a light backdrop (no shadow other than under the dialog itself).
 14. Open guest cards per host (`open_day`, `open_night` of `GET /api/residents`) are shown in the host picker, the FrontDESK resident panel and the Admin resident list. The limit of 3 DAY and 1 NIGHT is a fixed UI constant, not a setting; reaching it for the chosen type shows a red bar and never blocks **Save**.
 15. The Hungarian term for host is "Vendégfogadó" (owner's choice); English stays "Host".
+16. Event names: Expired (41) and CardX (16) are red in the live events and have their own filter entry on the Log page; Reset (20), DC on (22), DC off (23) and Battery off (24) have a name and a filter entry, but are not red in the live events. The Log page shows every event other than 1, 2 and 3 in red (`v_log`, `ok`), as before.
+
+## Legacy program (static analysis, 22 Dec 2026)
+
+Taken from the code of `TiranServiceV6.exe`, `Tiran1.exe` and `FrontDesk.exe` and from the default database `TIRAN.GDB` of the legacy installer. Nothing was run; none of it was tried on a real controller.
+
+| Topic | Legacy behaviour | v1 |
+| --- | --- | --- |
+| Event with an impossible time | Logged, stored with zero time, batch confirmed | Same |
+| Event code byte | Bit 7 on: button number and 3-bit code; 5 is 13, 0 with a button is 16 | Same, without the button |
+| Event names | Table `SMALL`: 13 Error, 14 Path error, 16 CardX, 20 Reset, 22 DC On, 23 DC Off, 24 Batt off, 37 Felh.8, 41 Expired | Named in spec 3 |
+| Gate and reader commands | At most 3 attempts | Same |
+| Single reader disable | Same frame for one door | Same |
+| COM1 loss | Port reopened after more than 1000 failed replies in a row | Reopened every 10 s |
+| Controller loss | Polled in every round | OFFLINE after 3 failures, polled every 5 s |
+| Clock sync | `TimeSync = 300` | 300 s |

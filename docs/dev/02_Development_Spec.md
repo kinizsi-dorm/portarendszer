@@ -32,7 +32,7 @@ Temporary-card workflow of the legacy program (only visitor cards are used), mac
 | Configuration | One production configuration only. No Development / test mode, no environment-specific settings files, no simulator wired into the service |
 | Database | SQLite in WAL mode, used only by the service, data kept forever |
 | Hardware access | Only the `Jantar.Driver` module inside the service talks to COM1 |
-| Controller offline during a write | Log it and continue with the other controllers; no retry, no message to PORTA (legacy behaviour) |
+| Controller offline during a write | Log it and continue with the other controllers; no retry, no message to PORTA (legacy behaviour). Only gate and reader commands are sent again, at most 3 attempts per door, as in the legacy program |
 | Card add, delete, change | Card add, delete or access change marks all controllers “download pending”; ADMIN then sends the whole card table (legacy behaviour). Resident data is never written to the controllers; the card record holds no name (13 zero bytes) |
 | Check-in, check-out | Written at once into the one card record on each controller (legacy behaviour) |
 | Access level of new cards | ALL; F\_ONLY and L\_ONLY exist but are rarely used |
@@ -206,12 +206,18 @@ A visit without a validity end (section 9, check-in dialog, **Validity** unticke
 | 1 | Entry granted | `event.1` | Entry | Bejárat |
 | 2 | Exit granted | `event.2` | Exit | Kijárat |
 | 3 | Pass granted (key pickup) | `event.3` | Pass | Áthaladás |
-| 13 | Denied: no access or expired | `event.13` | Denied | Elutasítva |
+| 13 | Denied: no access | `event.13` | Denied | Elutasítva |
 | 14 | Denied: anti-passback (path error) | `event.14` | Path error | Útvonal hiba |
+| 16 | Denied: CardX (legacy name; wrong or unknown card) | `event.16` | CardX | CardX |
+| 20 | Controller reset | `event.20` | Reset | Újraindulás |
+| 22 | Controller power on | `event.22` | DC on | Táp be |
+| 23 | Controller power off | `event.23` | DC off | Táp ki |
+| 24 | Controller battery off | `event.24` | Battery off | Akkumulátor ki |
 | 37 | Denied: reader disabled | `event.37` | Reader disabled | Olvasó tiltva |
-| any other | Stored raw | `event.other` | Event {code} | Esemény {code} |
+| 41 | Denied: card expired | `event.41` | Expired | Lejárt kártya |
+| any other | Stored as decoded | `event.other` | Event {code} | Esemény {code} |
 
-Codes 1, 2, 3, 13, 14 and 37 are the only codes in the captured logs; 13, 14 and 37 are shown in red.
+Codes 1, 2, 3, 13, 14 and 37 are the only codes in the captured raw logs. Codes 16, 20, 22, 23, 24 and 41 come from the event table of the legacy program's default database, which gives codes 1, 2, 3, 13 and 14 the same meaning and calls 37 “Felh.8” (user-defined 8); the legacy event list of 8 July to 14 December 2026 shows all of them by name. Codes 13, 14, 16, 37 and 41 are shown in red in the live events.
 
 ## 4. Jantar serial protocol
 
@@ -311,6 +317,8 @@ The legacy name packing (5-bit symbols) is therefore not needed and not implemen
 
 Year: the server’s current year; if the decoded month is greater than the server’s current month, the previous year.
 
+Impossible date or time (month 0, 30 February, hour 24 ...): in an event record the event is kept with the zero time `1899-12-30 00:00:00`, as in the legacy program, and the driver logs the 8 bytes at level 1. In the status block it is a protocol error.
+
 ### Event polling
 
 - Each controller has a `flags` byte, starting at `0x20`.
@@ -322,6 +330,15 @@ Year: the server’s current year; if the decoded month is greater than the serv
 - Captured flag sequence: `60, 50, 40, 60`.
 
 Event record (8 bytes): bytes 0-3 packed time with reader, byte 4 event code, bytes 5-7 RFID number big-endian.
+
+Byte 4 is split as in the legacy program:
+
+| Bit 7 | Code | Button |
+| --- | --- | --- |
+| 0 | bits 6-0 | none |
+| 1 | bits 2-0; 5 means 13; 0 with a button and a card (RFID not 0) means 16 (CardX) | bits 6-3 |
+
+Only the code is stored; the button number is not used.
 
 ### Function register
 
@@ -378,7 +395,7 @@ public enum DoorFunction : byte
     EnableReader = 0x07, DisableReader = 0x08, Activate = 0x0F
 }
 
-public sealed record EventRecord(DateTime Time, int Reader, int Code, int Rfid);
+public sealed record EventRecord(DateTime Time, int Reader, int Code, int Rfid); // Time = EventRecord.ZeroTime (1899-12-30) when impossible
 public sealed record DoorState(byte RelayMask, byte DisabledMask, byte HeldOpenMask); // bit n-1 = door n
 // State = header bytes 2, 3 and 5 of a data reply (section 4); null when the controller answered ACK
 public sealed record EventBatch(IReadOnlyList<EventRecord> Events, DoorState? State);
@@ -441,13 +458,14 @@ public sealed class JantarProtocolException : JantarException { }  // wrong hdr,
 | Retries | None. Every failure throws; the caller decides. |
 | Write size | `WriteMemory` sends what it is given; callers keep to the frame sizes of section 6 (96 bytes for the card table) |
 | Trace | When `log` is set, the driver reports each request and reply with a level (section 13): errors at 1, writes and commands at 3 (controller, command, address, data hex, ACK or error, duration), the raw bytes of every frame as sent and received (with stuffing, polls included) and timing at 10. The service passes on only messages at or below the setting `log_level`. |
-| Time | `SetClock` uses `DayOfWeek` (Sunday = 0); `PackedTime.Decode` applies the year rule of section 4 with `now` |
+| Time | `SetClock` uses `DayOfWeek` (Sunday = 0); `PackedTime.Decode` applies the year rule of section 4 with `now` and throws for an impossible time; an event record gets the zero time instead |
 
 ### Unit tests (tests/Jantar.Driver.Tests)
 
 - Every request in `jantar_test_vectors.json` encodes to its `wire` bytes, including the 7 frames that need `CC` stuffing.
 - Every reply in the file parses to its `data` bytes.
 - Every event record decodes to its listed month, day, hour, minute, second, reader, code and card.
+- An event record with an impossible time gets the zero time, keeps its other fields and is logged with its bytes; the event code byte is split as in section 4 (`88` with a card gives 16, `99` gives 1, `85` gives 13, `29` gives 41).
 - `ExpiryCodec`: `35 93` ↔ 2026-12-19 and `C7 9E` ↔ 2099-12-30.
 - `CardRecord: RFID F21080, group 1, expiry 2026-12-19 gives F2 10 80 01 80 00 00 35 93 00 00 and 13 zero bytes`.
 - A fake `ISerialLink` covers: ACK, data reply, timeout, wrong checksum, wrong `hdr`, and the event flag sequence `60, 50, 40, 60`.
@@ -479,11 +497,11 @@ Every hardware action is a job for the `HardwareWorker`; this section gives each
 
 1. `GetEvents(c)`. No events: next controller.
 2. For each event: look up the card by RFID number; the resident holding it; the open visit on it (`out_at IS NULL`). Snapshot the card code and the person’s name (resident name or visitor name).
-3. Insert all events of the reply in one transaction with `INSERT OR IGNORE` (the unique key drops repeats).
+3. Insert all events of the reply in one transaction with `INSERT OR IGNORE` (the unique key drops repeats). An event with an impossible time is stored with the zero time (section 4), so it never blocks the events behind it.
 4. After the commit: `ConfirmEvents(c)`. If the insert failed, do not confirm: the controller sends the same events again on the next poll, so no event is lost.
 5. Push each newly inserted event to the browser (`event` message).
    Door state: when the reply was data (7 + 8n bytes, n ≥ 0), compare its header bytes 2, 3 and 5 (`EventBatch.State`) with the last known state of that controller; if any bit changed, store the new state and send a `doors` message. This happens for every data reply, with or without events.
-6. Anti-passback: for each new event with code 1 or 2 from a controller with `apb = 1`, whose time is at most 60 s before the server time, queue an anti-passback job. Older events (a backlog after downtime) are stored but not propagated.
+6. Anti-passback: for each new event with code 1 or 2 from a controller with `apb = 1`, whose time is at most 60 s before the server time, queue an anti-passback job. Older events (a backlog after downtime) and events with the zero time are stored but not propagated.
 
 ### Anti-passback job
 
@@ -566,12 +584,13 @@ PORTA gives these commands in the **Control** menu (section 9). The frames and t
 
 Examples on the wire (controller 1, as captured): one-time open F = `05 02 80 40 00 02 01 01`, then `05 02 80 40 00 02 02 01`; permanent open F on = func `02` on doors 1, 2; off = func `03` on doors 1, 2.
 
-- **Single-reader disable and enable: to verify on site.** The legacy log contains reader disable and enable only for whole gates (F: doors 1-2, L: doors 1-4, key pickup: door 1). v1 disables one reader with the same frame for that one door (`05 02 80 40 00 02 [door] 08`, enable `07`). The format addresses one door, so this is expected to work, but it was never captured; it is checked at the real readers (section 16, on-site test). The key pickup frame is exactly the captured one (controller 3 has only door 1).
+- **Single-reader disable and enable: to verify on site.** The legacy log contains reader disable and enable only for whole gates (F: doors 1-2, L: doors 1-4, key pickup: door 1). v1 disables one reader with the same frame for that one door (`05 02 80 40 00 02 [door] 08`, enable `07`). The format addresses one door, so this is expected to work, but it was never captured; it is checked at the real readers (section 16, on-site test). The code of the legacy program also has a single-reader disable that builds the same frame. The key pickup frame is exactly the captured one (controller 3 has only door 1).
 - There is no emergency release, no command for all gates at once, and no open command for the key pickup.
 - No status read follows a command (the legacy program did not read one either). The new state arrives in the header of the next event-poll reply of that controller (section 4, “Event polling”; event processing above) and from the status read every 60 s; a change is pushed as a `doors` message.
 - The **Permanent open** switch of a gate shows on while any door of that gate has its held-open bit set; a reader switch shows on while that reader's disabled bit is set. A one-time open changes no switch.
 - A command for a controller that is switched off (Enabled = off, section 10) is refused by the API with `409 error.controller_disabled`; nothing is sent.
-- A failure on one door is logged (level 1); the remaining doors are still written. Each command writes one audit row when its job ends: place = gate or reader name, ok = 0 and details = the error when any door failed.
+- A door write that fails (no reply, bad reply) is sent again, at most 3 attempts per door, as in the legacy program; the payload is the same each time. When COM1 is lost there is no second attempt.
+- A door that fails every time is logged (level 1); the remaining doors are still written. Each command writes one audit row when its job ends: place = gate or reader name, ok = 0 and details = the error when any door failed.
 - A one-time or permanent open creates no event record on the controller; the audit row is the only trace.
 
 ### Failure summary
@@ -580,6 +599,8 @@ Examples on the wire (controller 1, as captured): one-time open F = `05 02 80 40
 | --- | --- |
 | No reply, bad reply | Exception from the driver; 3 in a row make the controller OFFLINE; polled every 5 s until it answers |
 | Write job hits an OFFLINE controller | The job still tries once; the failure is logged; no retry, no PORTA message |
+| Gate or reader command fails on a door | At most 3 attempts per door, then logged and audited with ok = 0 |
+| Event with an impossible time | Stored with the zero time, logged at level 1, confirmed; polling goes on |
 | COM1 lost | All OFFLINE, reopen every 10 s, red “COM1 unavailable” banner under the header on every page |
 | Database error in an API call | Transaction rolled back, HTTP 500 with `error.database`, logged |
 | Database error while storing events | Events not confirmed, read again on the next poll |
@@ -1007,7 +1028,7 @@ The rows of a controller that is switched off on the Admin Controllers page are 
 | Area | Content |
 | --- | --- |
 | Visitors (main area) | Button **New check-in** and a filter box (card code or name) above a table: card code, name, category, host (name and room), DAY or NIGHT, arrival, departure, note, and the row action **Check out**. A row whose departure has passed is red; a visit without an end shows “no end” in the departure column and never turns red. |
-| Live events (bottom) | Last 50 events, newest first: time, reader, event text, card code, name. Codes 13, 14 and 37 in red. Unknown card: “Unknown card” and the RFID number. |
+| Live events (bottom) | Last 50 events, newest first: time, reader, event text, card code, name. Codes 13, 14, 16, 37 and 41 in red. Unknown card: “Unknown card” and the RFID number. |
 
 There is no doors panel on this screen; door commands are in the Control menu.
 
@@ -1353,10 +1374,10 @@ v1 is accepted when all automated tests pass and every on-site test below passes
 - **Driver:** the unit tests of section 5 (captured frames, replies, events, codecs, fake port).
 - **Card table:** for a database with one resident card (ALL), one F\_ONLY card, one free visitor card and one visitor card with an open visit, the bytes built for each controller match section 3; the RFID order is ascending; chunks are 96 bytes with a shorter last chunk.
 - **Full download:** with a fake port, the 28 steps of each `hw/ctrl{c}.json` are sent in order, `card_table` and `set_clock` are generated, and `download_pending` becomes 0; a timeout in step 10 leaves it at 1.
-- **Events:** a fake controller returns 3 events; they are stored once, confirmed only after the commit; when the insert fails, the next poll returns the same events and they are stored then.
+- **Events:** a fake controller returns 3 events; they are stored once, confirmed only after the commit; when the insert fails, the next poll returns the same events and they are stored then. An event with an impossible time is stored with the zero time and confirmed, and the event behind it is stored too; an entry with a button number in its code byte is stored as code 1 and propagated.
 - **Anti-passback:** an entry event at controller 1 makes exactly the find, read and 1-byte write of section 6 at controller 2.
 - **Check-in and check-out:** the writes go to controllers 3, 2, 1 with the exact 6 bytes (a check-in without departure writes `01 80 00 00 C7 9E` for an ALL card; `v_card_records` gives expiry 2099-12-30 for it); an offline controller is skipped and logged and the visit is still saved.
-- **Door and reader commands:** with a fake port, Gate F one-time open sends exactly `05 02 80 40 00 02 01 01` then `05 02 80 40 00 02 02 01` to controller 1 and nothing else (no status read); Gate L one-time open sends doors 1, 2, 3, 4 of controller 2 in this order; Permanent open on / off send func `02` / `03` to the same doors; the L gate IN reader switch sends only `05 02 80 40 00 02 02 08` to controller 2 (off: `... 02 07`); the key pickup switch sends only `05 02 80 40 00 02 01 08` to controller 3; a command for a switched-off controller returns 409 `error.controller_disabled` and sends nothing; each command writes one audit row.
+- **Door and reader commands:** with a fake port, Gate F one-time open sends exactly `05 02 80 40 00 02 01 01` then `05 02 80 40 00 02 02 01` to controller 1 and nothing else (no status read); Gate L one-time open sends doors 1, 2, 3, 4 of controller 2 in this order; Permanent open on / off send func `02` / `03` to the same doors; the L gate IN reader switch sends only `05 02 80 40 00 02 02 08` to controller 2 (off: `... 02 07`); the key pickup switch sends only `05 02 80 40 00 02 01 08` to controller 3; a command for a switched-off controller returns 409 `error.controller_disabled` and sends nothing; a door that does not answer gets the same payload 3 times and then the next door follows; each command writes one audit row.
 - **Door state:** a poll reply with data `FC 00 01 00 00 01 00` from controller 1 sets relay and held open of door 1, shows the Gate F Permanent open switch as on in `GET /api/doors`, and sends exactly one `doors` message; the same reply again sends none.
 - **Inside counters:** an entry at F makes `GET /api/residents/inside` return f = 1; a later exit at L of the same card gives f = 0, l = 0; a key pickup event changes nothing; a later entry at L gives l = 1.
 - **Enrollment:** a fake status block with card `0A3EC8` at reader 1 returns 671432; a different reader is ignored; 30 s without a card returns the timeout; a second request while one runs returns 409.
@@ -1379,7 +1400,7 @@ v1 is accepted when all automated tests pass and every on-site test below passes
 - [ ] Change a card to F\_ONLY, Send to controllers: F works, L is denied.
 - [ ] VISITOR check-in: the card works at once at all readers.
 - [ ] WORKER check-in without host works the same way.
-- [ ] A visitor card after its departure date is denied (event 13).
+- [ ] A visitor card after its departure date is denied (event 41, “Expired”).
 - [ ] A visitor checked in with **Validity** unticked: the card works the next days too, the row never turns red, and the card is denied at once after check-out.
 - [ ] Check-out: the card is denied at once and is back in the dropdown.
 - [ ] Host picker filters by typed name and room, shows the 30-day count; a banned resident shows the red warning and the check-in still saves.

@@ -249,7 +249,7 @@ const eventTable = createTable([
   { label: t('col.event'), render: (e) => (hasKey('event.' + e.code) ? t('event.' + e.code) : t('event.other', { code: e.code })), sortable: false },
   { label: t('col.code'), render: (e) => e.card_code ?? e.card_number ?? '', sortable: false },
   { label: t('col.name'), render: (e) => (e.name || (e.card_code ? '' : t('events.unknown'))), sortable: false },
-], { pageSize: 0, rowClass: (e) => ([13, 14, 37].includes(e.code) ? 'red' : '') });
+], { pageSize: 0, rowClass: (e) => ([13, 14, 16, 37, 41].includes(e.code) ? 'red' : '') });
 document.getElementById('events-list').append(eventTable.el);
 
 async function loadEvents() {

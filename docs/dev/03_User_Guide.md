@@ -93,10 +93,16 @@ The bottom panel shows the last 50 passages, newest first: time, reader, event, 
 | Event | Meaning | What to do |
 | --- | --- | --- |
 | Entry, Exit, Pass | Allowed | - |
-| Denied | The card has no access here, or a visitor card is past its departure date | Check the card's access level or the visit |
+| Denied | The card has no access here | Check the card's access level or the visit |
+| Expired | A visitor card is past its departure date | Check the visit; if needed check out and check in again |
+| CardX | The controller did not accept the card | Read the card again; if it repeats, hand it to an administrator |
 | Path error | Anti-passback: the card entered at one gate and tries to enter again without exiting | The person must exit first, or use **One-time open** if it is justified |
 | Reader disabled | That reader is switched off in the Control menu | Switch **... reader disabled** off when appropriate |
 | Unknown card | The card is not in the system | Hand it to an administrator |
+
+Reset, DC on, DC off and Battery off are not passages: the controller restarted, or its power supply changed. If they repeat, tell the administrator.
+
+An event dated 1899-12-30 came from a controller with a wrong time in the record; the passage itself is real.
 
 ## 4. Residents tab
 
@@ -281,6 +287,8 @@ The Hungarian language file uses these labels. They follow the approved design (
 | Live events | Élő események |
 | Entry / Exit / Pass | Bejárat / Kijárat / Áthaladás |
 | Denied / Path error | Elutasítva / Útvonal hiba |
+| Reader disabled / Expired / CardX | Olvasó tiltva / Lejárt kártya / CardX |
+| Reset / DC on / DC off / Battery off | Újraindulás / Táp be / Táp ki / Akkumulátor ki |
 | Unknown card | Ismeretlen kártya |
 | Cards / Residents / Visits / Log / Controllers / Users / Settings (Admin menu) | Kártyák / Lakók / Látogatások / Napló / Vezérlők / Felhasználók / Beállítások |
 | New / Edit / Delete | Új / Szerkesztés / Törlés |

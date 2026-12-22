@@ -41,6 +41,42 @@ public class CodecTests
     }
 
     [Theory]
+    [InlineData("00 00 00 02")] // month 0, day 0
+    [InlineData("6F C0 00 02")] // month 13, day 31
+    [InlineData("17 80 00 02")] // 30 February
+    [InlineData("64 B0 00 02")] // hour 24
+    [InlineData("64 A1 E0 02")] // minute 60
+    [InlineData("64 A0 07 82")] // second 60
+    public void Event_with_an_impossible_time_gets_zero_time_and_keeps_the_other_fields(string time)
+    {
+        var e = EventRecord.Decode(Hex.Parse(time + " 0D F2 10 80"), Now);
+
+        Assert.Equal(new EventRecord(new DateTime(1899, 12, 30), 2, 13, 0xF21080), e);
+    }
+
+    [Theory]
+    [InlineData("01", 1)]
+    [InlineData("0D", 13)]
+    [InlineData("10", 16)]
+    [InlineData("29", 41)]
+    [InlineData("81", 1)]  // bit 7: button 0, code 1
+    [InlineData("9A", 2)]  // button 3, code 2
+    [InlineData("85", 13)] // code 5 means 13
+    [InlineData("88", 16)] // button 1, code 0: CardX
+    [InlineData("F8", 16)] // button 15, code 0: CardX
+    [InlineData("80", 0)]  // no button: stays 0
+    public void Event_code_byte_is_split_like_the_legacy_program(string code, int expected)
+    {
+        Assert.Equal(expected, EventRecord.Decode(Hex.Parse($"64 A0 FA 62 {code} F2 10 80"), Now).Code);
+    }
+
+    [Fact]
+    public void Event_code_0_with_a_button_but_no_card_stays_0()
+    {
+        Assert.Equal(0, EventRecord.Decode(Hex.Parse("64 A0 FA 62 88 00 00 00"), Now).Code);
+    }
+
+    [Theory]
     [InlineData("35 93", 2026, 12, 19)]
     [InlineData("C7 9E", 2099, 12, 30)]
     public void Expiry_codec_round_trip(string hex, int year, int month, int day)

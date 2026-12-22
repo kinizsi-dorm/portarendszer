@@ -37,6 +37,22 @@ public class I18nTests
     }
 
     [Fact]
+    public void Every_event_code_of_the_log_filter_and_the_red_list_has_a_text()
+    {
+        var en = Load("en");
+        string Js(string file) => File.ReadAllText(Path.Combine(TestApp.WebRoot(), "js", file));
+        static int[] Codes(string js, string pattern) =>
+            Regex.Match(js, pattern).Groups[1].Value.Split(',').Select(s => int.Parse(s.Trim())).ToArray();
+
+        int[] filter = Codes(Js("adm-log.js"), @"EVENT_CODES = \[([\d, ]+)\]");
+        int[] red = Codes(Js("frontdesk.js"), @"\[([\d, ]+)\]\.includes\(e\.code\)");
+
+        Assert.Equal([1, 2, 3, 13, 14, 16, 20, 22, 23, 24, 37, 41], filter);
+        Assert.Equal([13, 14, 16, 37, 41], red);
+        Assert.All(filter, c => Assert.True(en.ContainsKey("event." + c)));
+    }
+
+    [Fact]
     public void Placeholders_match_between_languages()
     {
         var en = Load("en");

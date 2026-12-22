@@ -122,6 +122,16 @@ public class LoggingTests
     }
 
     [Fact]
+    public void An_event_with_an_invalid_time_is_logged_at_level_1_with_its_bytes()
+    {
+        _link.ReplyData(Hex.Parse("FC 00 00 00 00 00 00 00 00 00 02 01 F2 70 1F 64 A0 FA 62 02 F2 70 1F"));
+
+        Assert.Equal(2, _client.GetEvents(1).Events.Count);
+
+        Assert.Equal("ctrl 1 event with invalid time, taken with zero time: 00 00 00 02 01 F2 70 1F", Assert.Single(At(1)));
+    }
+
+    [Fact]
     public void A_failed_poll_is_logged_at_level_1()
     {
         _link.Reply(f => [Frames.Hdr(f), 2, 0xFC]);

@@ -13,6 +13,9 @@ public sealed class DoorService(HardwareWorker worker, Db db, TechLog log, Audit
         [2] = [1, 2, 3, 4],
     };
 
+    /// <summary>Attempts per door, as in the legacy program.</summary>
+    private const int MaxAttempts = 3;
+
     /// <summary>Current state for GET /api/doors.</summary>
     public DoorsDto GetDoors() => worker.BuildDoors();
 
@@ -60,7 +63,8 @@ public sealed class DoorService(HardwareWorker worker, Db db, TechLog log, Audit
 
     /// <summary>
     /// One priority-1 job: one function-register write per door in the given order, nothing before or after.
-    /// A failed door is logged and the remaining doors are still written; one audit row when the job ends.
+    /// A failed write is sent again, at most 3 attempts per door. A door that fails every time is logged
+    /// and the remaining doors are still written; one audit row when the job ends.
     /// </summary>
     private void Queue(ControllerRow ctrl, byte[] doors, DoorFunction f, string action, string place, Actor by)
     {
@@ -77,14 +81,21 @@ public sealed class DoorService(HardwareWorker worker, Db db, TechLog log, Audit
             var errors = new List<string>();
             foreach (var door in doors)
             {
-                try
+                for (int attempt = 1; ; attempt++)
                 {
-                    worker.Call(c, () => worker.Client.ExecuteFunction(c, door, f));
-                }
-                catch (Exception ex)
-                {
-                    log.Write(1, $"ctrl {c} door {door} {action} failed: {ex.Message}");
-                    errors.Add($"door {door}: {ex.Message}");
+                    try
+                    {
+                        worker.Call(c, () => worker.Client.ExecuteFunction(c, door, f));
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        // COM1 lost: nothing reaches the bus, another attempt is pointless.
+                        if (attempt < MaxAttempts && ex is not JantarPortException) continue;
+                        log.Write(1, $"ctrl {c} door {door} {action} failed: {ex.Message}");
+                        errors.Add($"door {door}: {ex.Message}");
+                        break;
+                    }
                 }
             }
             audit.Write(by, action, place: place,

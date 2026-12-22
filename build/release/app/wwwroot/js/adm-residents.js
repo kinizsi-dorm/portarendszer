@@ -58,6 +58,7 @@ export function mount(root, ctx, params) {
     { key: 'room', label: t('col.room') },
     { key: 'card_code', label: t('col.code') },
     { key: 'visits_30d', label: t('col.visits_30d'), cls: 'num' },
+    { label: t('col.open'), render: (r) => t('host.open', { day: r.open_day ?? 0, night: r.open_night ?? 0 }), sort: (r) => (r.open_day ?? 0) + (r.open_night ?? 0) },
   ], { onSelect: () => buttons(), onOpen: () => edit() });
 
   const bNew = btn(t('common.new'), '', () => openResidentDialog(null, load));

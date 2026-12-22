@@ -161,7 +161,7 @@ Do these at the real readers after the cutover, with one test resident card and 
 - [ ] Change a card to F_ONLY and send to controllers: F works, L is denied. Set it back.
 - [ ] Visitor check-in: the card works at once at all readers.
 - [ ] Worker check-in (no host) works the same way.
-- [ ] A visitor card is denied after its departure date: check in a test visitor with today as departure date; the next morning the card is denied.
+- [ ] A visitor card is denied after its departure date: check in a test visitor with today as departure date; the next morning the card is denied (event "Expired").
 - [ ] Check in a test visitor with **Validity** unticked: the card still works the next day and its row is not red; after check-out it is denied at once.
 - [ ] Check-out: the card is denied at once and is free again in the card list.
 - [ ] The host list filters by typed name and room and shows the 30-day visit count; a banned resident shows the red warning and the check-in still saves.

@@ -4,7 +4,7 @@ import { tEn, hasKey } from './i18n.js';
 import { h, showNotice, errText, dt16, todayStr, debounce } from './common.js';
 import { createTable } from './table.js';
 
-const EVENT_CODES = [1, 2, 3, 13, 14, 37];
+const EVENT_CODES = [1, 2, 3, 13, 14, 16, 20, 22, 23, 24, 37, 41];
 const ACTIONS = [
   'LOGIN', 'LOGIN_FAILED', 'VISIT_CHECKIN', 'VISIT_CHECKOUT', 'HW_WRITE_FAILED', 'GATE_OPEN', 'GATE_HOLD_ON', 'GATE_HOLD_OFF',
   'READER_DISABLE', 'READER_ENABLE', 'CARD_READ', 'CARD_ADD', 'CARD_EDIT', 'CARD_DELETE', 'RESIDENT_ADD', 'RESIDENT_EDIT',
