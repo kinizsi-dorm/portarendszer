@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The controller logic without the window, so the tests need no Windows desktop. -->
+    <Compile Include="..\..\src\GateEmulator\RequestParser.cs" />
+    <Compile Include="..\..\src\GateEmulator\CardTable.cs" />
+    <Compile Include="..\..\src\GateEmulator\Controller.cs" />
+    <Compile Include="..\..\src\GateEmulator\CardCodes.cs" />
+    <None Include="jantar_test_vectors.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
