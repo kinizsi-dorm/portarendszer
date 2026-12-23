@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KDNP Porta modul előnézet</title>
+<style>
+/* ===== Színek: a jelenlegi app.css palettája, sötét párral ===== */
+:root{color-scheme:light;
+  --side:#26384D;--side2:#31475f;--side-t:#c9d4e0;
+  --bg:#F4F5F7;--panel:#fff;--border:#CBD2D9;--line:#E4E7EB;--text:#1F2933;--mute:#5b6875;
+  --primary:#1F5FA8;--on-primary:#fff;--link:#1F5FA8;--sel:#D6E4F5;--hover:#EEF3F9;
+  --ok:#2E7D32;--warn:#8a5a0c;--warn-bg:#FFF3D6;--err:#B71C1C;--err-bg:#FDECEA;--tag:#E4E7EB}
+:root[data-theme=dark]{color-scheme:dark;
+  --side:#0d141c;--side2:#1f2d3b;--side-t:#b4c1ce;
+  --bg:#131a21;--panel:#1b242d;--border:#3a4754;--line:#2a3540;--text:#e6ebf0;--mute:#9eabb8;
+  --primary:#2f73c0;--on-primary:#fff;--link:#8abdf5;--sel:#24415f;--hover:#222e39;
+  --ok:#7ccf80;--warn:#f0c674;--warn-bg:#3b3018;--err:#ff9d94;--err-bg:#40211f;--tag:#2f3b47}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font:14px/1.4 "Segoe UI",system-ui,Arial,sans-serif;color:var(--text);background:var(--bg);display:flex;flex-direction:column}
+h1{font-size:19px;font-weight:600;margin:0}h2{font-size:14px;font-weight:600;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ===== Előnézeti sáv: NEM a program része ===== */
+.pv{flex:none;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:5px 12px;background:#F5C84C;color:#2b2100;font-size:13px}
+.pv button{border:1px solid #8a6b0c;background:#fff6d8;color:#2b2100;border-radius:4px;padding:3px 10px;min-height:28px}
+.pv button[aria-pressed=true]{background:#2b2100;color:#fff}
+.pv .sp{flex:1}
+.pv .grp{display:flex}.pv .grp button{border-radius:0;margin-left:-1px}.pv .grp button:first-child{border-radius:4px 0 0 4px}.pv .grp button:last-child{border-radius:0 4px 4px 0}
+.scn{position:fixed;inset:0 0 0 auto;width:min(380px,100vw);background:var(--panel);border-left:1px solid var(--border);box-shadow:-8px 0 30px #0005;z-index:20;overflow:auto;padding:14px 16px}
+.scn header{display:flex;justify-content:space-between;align-items:center}
+.scn h2{margin:16px 0 4px;color:var(--mute);font-size:13px}
+.scn .s{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 6px}
+.scn .s:hover{background:var(--hover)}
+
+/* ===== Váz: bal oldali navigáció + tartalom ===== */
+#app{flex:1;min-height:0;display:flex}
+.side{width:212px;flex:none;background:var(--side);color:var(--side-t);display:flex;flex-direction:column;padding:10px 8px;gap:2px;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;font-weight:600;padding:2px 8px 12px}
+.brand svg{width:26px;height:26px;flex:none}
+.side nav{display:grid;gap:2px}
+.side .n{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border:0;border-radius:5px;background:none;color:inherit;text-align:left;width:100%}
+.side .n:hover{background:var(--side2);color:#fff}
+.side .n[aria-current]{background:var(--primary);color:#fff;font-weight:600}
+.side .n .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side hr{border:0;border-top:1px solid #ffffff26;margin:8px 4px;width:calc(100% - 8px)}
+.side .bdg{background:#C62828;color:#fff;border-radius:9px;font-size:12px;font-weight:600;padding:0 6px;line-height:18px}
+.side .bdg.am{background:#F5C84C;color:#2b2100}
+.side .push{flex:1}
+.two{display:flex;gap:4px}.two .n{justify-content:center}
+.who{padding:4px 10px;font-size:13px;line-height:1.3}.who b{display:block;color:#fff;font-weight:600}
+.rail .side{width:56px;padding-inline:6px}
+.rail .t,.rail .who{display:none!important}
+.rail .brand{padding-inline:9px}.rail .side .n{justify-content:center;padding:0;position:relative}
+.rail .bdg{position:absolute;top:1px;right:0;font-size:11px;padding:0 4px;line-height:15px}
+.rail .two{flex-direction:column}
+
+main{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 16px 8px}
+.top .sp{flex:1}
+.clock{color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:7px 16px;font-weight:600}
+.bar.e{background:var(--err-bg);color:var(--err)}.bar.w{background:var(--warn-bg);color:var(--warn)}
+.tools{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:0 16px 8px}
+.tools .grow{flex:1 1 200px;max-width:380px}
+.tools label{display:flex;gap:5px;align-items:center;font-size:13px;color:var(--mute)}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=datetime-local],select,textarea{border:1px solid var(--border);background:var(--panel);border-radius:4px;padding:4px 8px;min-height:32px;width:100%}
+.tools select,.tools input[type=date]{width:auto;max-width:200px}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--primary);margin:0}
+input:disabled,input[readonly]{opacity:.6}
+.b{border:1px solid var(--border);background:var(--panel);border-radius:4px;min-height:32px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.b:hover{background:var(--hover)}.b.p{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:600}.b.p:hover{filter:brightness(1.1)}
+.b.d{color:var(--err);border-color:currentColor}.b.dp{background:#B3261E;border-color:#B3261E;color:#fff;font-weight:600}
+.b:disabled{opacity:.5;cursor:not-allowed}.b svg{width:16px;height:16px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button{border:1px solid var(--border);background:var(--panel);border-radius:14px;padding:2px 11px;min-height:28px;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--sel);border-color:var(--link);font-weight:600}
+.chips b{font-weight:600;color:var(--mute);margin-left:3px}.chips .hot b{color:var(--err)}
+
+/* ===== Kompakt lista ===== */
+.work{flex:1;min-height:0;display:flex;gap:10px;padding:0 16px 10px}
+.list{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.tw{flex:1;overflow:auto;min-height:0}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th{position:sticky;top:0;z-index:2;background:var(--bg);text-align:left;font-weight:600;border-bottom:1px solid var(--border);padding:0;white-space:nowrap}
+th button{border:0;background:none;font-weight:600;padding:6px 8px;width:100%;text-align:inherit;color:var(--mute)}
+th button:hover{color:var(--text)}th span{padding:6px 8px;display:block;color:var(--mute)}
+td{padding:0 8px;height:30px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.wd{max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.mn{font-variant-numeric:tabular-nums}.nm{font-weight:600}.mu{color:var(--mute)}
+th.r,th.r button,td.r{text-align:right}
+tbody tr:hover td{background:var(--hover)}
+tr.red td{background:var(--err-bg)}tr.red .hotc{color:var(--err);font-weight:600}
+tr.on td{background:var(--sel)!important}
+tr.ck{cursor:pointer}
+td.act{position:sticky;right:0;background:var(--panel);text-align:right;padding-right:6px}
+.lk{border:0;background:none;color:var(--link);padding:0 6px;min-height:28px;text-decoration:underline;text-underline-offset:2px}
+.ib{border:0;background:none;width:28px;height:28px;border-radius:4px;display:inline-grid;place-items:center;color:var(--mute);vertical-align:middle}
+.ib:hover{background:var(--sel);color:var(--text)}.ib.x:hover{color:var(--err)}.ib svg{width:16px;height:16px}
+.tag{display:inline-block;background:var(--tag);border-radius:3px;padding:0 6px;font-size:12px;line-height:18px}
+.tag.n{background:var(--side);color:#fff}.tag.e{background:var(--err-bg);color:var(--err);font-weight:600}.tag.o{background:none;border:1px solid var(--border);line-height:16px}
+.av{width:24px;height:24px;border-radius:4px;background:var(--tag);display:inline-grid;place-items:center;font-size:11px;font-weight:600;color:var(--mute);object-fit:cover;vertical-align:middle}
+.st{display:inline-flex;align-items:center;gap:6px}.st::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.st.online::before{background:#3a9b40}.st.offline::before{background:#d63a30}.st.pending::before{background:#e0a020}
+.empty{padding:36px 16px;text-align:center;color:var(--mute)}
+.foot{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:3px 8px;border-top:1px solid var(--border);font-size:13px;color:var(--mute);min-height:32px}
+.foot span:last-child{display:flex;align-items:center;gap:4px}
+.det{width:270px;flex:none;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:14px;overflow:auto}
+.det .big{width:104px;height:130px;font-size:30px;border-radius:5px}
+.det h2{font-size:17px;margin-top:10px}.det dl,.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0}dt{color:var(--mute)}dd{margin:0}
+.warn{background:var(--err-bg);color:var(--err);border-radius:4px;padding:6px 9px;margin:6px 0;font-weight:600;font-size:13px}
+.det .hd{display:flex;justify-content:space-between;align-items:flex-start}
+.dock{flex:none;margin:0 16px 10px;background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.dock .tw{max-height:152px}.dock td{height:26px}
+.dock>button{display:flex;gap:8px;align-items:center;border:0;background:none;padding:6px 10px;text-align:left;font-weight:600}
+.dock>button .l{font-weight:400;color:var(--mute);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== Vezérlés, beállítások ===== */
+.scr{flex:1;overflow:auto;padding:4px 16px 20px}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;max-width:1000px;align-items:start}
+.gate{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:14px}
+.gate.off>*:not(header){opacity:.45}
+.gate header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.gate header h2{font-size:17px}
+.gate .b{width:100%;min-height:44px;margin-bottom:6px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:none;min-height:42px;padding:0;text-align:left}
+.sw i,.swi{flex:none;width:38px;height:20px;border-radius:10px;background:#8a96a3;position:relative;transition:background .15s;border:0;padding:0}
+.sw i::after,.swi::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s}
+.sw[aria-checked=true] i,.swi[aria-checked=true]{background:var(--primary)}.sw[aria-checked=true].bad i{background:#C62828}
+.sw[aria-checked=true] i::after,.swi[aria-checked=true]::after{left:20px}
+.swi{display:inline-block;vertical-align:middle}
+.sets{display:grid;grid-template-columns:minmax(0,340px) minmax(0,560px);gap:24px;align-items:start}
+.fl{margin-bottom:11px}.fl>label,.fl>.lb{display:block;margin-bottom:3px;font-size:13px;color:var(--mute)}
+.fl small,.hint{color:var(--mute);font-size:13px;display:block;margin-top:3px}
+.ck2{display:flex!important;gap:6px;align-items:center}
+
+/* ===== Párbeszédablak ===== */
+dialog{border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);padding:0;width:min(470px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 14px 50px #0006}
+dialog.wide{width:min(600px,calc(100vw - 24px))}
+dialog::backdrop{background:#0007}
+dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
+dialog header{padding:13px 18px;border-bottom:1px solid var(--line)}dialog header h2{font-size:16px}
+.db{padding:14px 18px;overflow:auto}
+dialog footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;padding:11px 18px;border-top:1px solid var(--line)}
+dialog footer .er:empty{display:none}dialog footer .er{flex:1 1 180px;color:var(--err);font-weight:600;font-size:13px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.seg button{border:1px solid var(--border);background:var(--panel);min-height:34px;margin-left:-1px}
+.seg button:first-child{border-radius:4px 0 0 4px;margin:0}.seg button:last-child{border-radius:0 4px 4px 0}
+.seg button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.cb ul{list-style:none;margin:2px 0 0;padding:0;border:1px solid var(--border);border-radius:4px;max-height:176px;overflow:auto}
+.cb li{padding:5px 8px;cursor:pointer;border-bottom:1px solid var(--line);font-size:13px}
+.cb li[aria-selected=true],.cb li:hover{background:var(--sel)}
+.pr{height:8px;background:var(--tag);border-radius:4px;overflow:hidden;margin:4px 0 12px}.pr div{height:100%;background:var(--primary);width:0;transition:width .15s}
+.pr.er div{background:#C62828}
+.dl{display:flex;justify-content:space-between;gap:8px}.dl .ok{color:var(--ok);font-weight:600}.dl .bad{color:var(--err);font-weight:600}
+.pe{display:grid;grid-template-columns:120px 1fr;gap:18px}.pe .big{width:120px;height:150px;font-size:32px;border-radius:5px}
+.pe .b{width:100%;margin-top:6px;white-space:normal}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:grid;gap:6px;width:max-content;max-width:92vw}
+#toast div{background:#1f2933;color:#fff;border:1px solid #ffffff40;border-radius:6px;padding:9px 16px;box-shadow:0 6px 24px #0006}
+#toast .bad{background:#8f1d17}
+
+/* ===== Belépés ===== */
+.login{flex:1;display:grid;place-items:center;padding:20px;overflow:auto;background:var(--side)}
+.login form{width:min(340px,100%);background:var(--panel);border-radius:8px;padding:24px}
+.login .lg{display:flex;align-items:center;gap:12px;margin-bottom:20px}.login .lg span{background:var(--side);border-radius:6px;padding:7px;display:grid}
+.login .lg svg{width:28px;height:28px}
+.login .b.p{width:100%;min-height:38px}
+.login .opt{display:flex;justify-content:space-between;margin-top:14px}
+.demo{background:#F5C84C;color:#2b2100;border-radius:4px;padding:6px 10px;margin-top:14px;font-size:13px}
+@media(max-width:860px){.opt{display:none}}
+@media(max-width:900px){.det .big{width:56px;height:70px;font-size:20px}.work{flex-direction:column}.det{width:auto;max-height:48%}.sets{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.top,.tools{padding-inline:10px}.work,.scr{padding-inline:8px}.dock{margin-inline:8px}.pe{grid-template-columns:1fr}.r2{grid-template-columns:1fr}.clock{display:none}input,select,textarea{font-size:16px!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="pv" id="pv"></div>
+<div id="app"></div>
+<aside class="scn" id="scn" hidden></aside>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+{
+/* =====================================================================
+   1. SZÖVEGEK – a hu.json / en.json változatlan másolata + új kulcsok (NEW)
+   ===================================================================== */
+const TX = { hu: {
+  "app.name": "KDNP Porta modul",
+  "app.version": "v1.0",
+  "app.title": "KDNP Porta modul",
+  "common.yes": "Igen",
+  "common.no": "Nem",
+  "common.save": "Mentés",
+  "common.cancel": "Mégse",
+  "common.close": "Bezárás",
+  "common.start": "Indítás",
+  "common.search": "Keresés",
+  "common.new": "Új",
+  "common.edit": "Szerkesztés",
+  "common.delete": "Törlés",
+  "common.saved": "Mentve",
+  "common.all": "Mind",
+  "common.prev": "Előző",
+  "common.next": "Következő",
+  "common.page": "{page} / {pages}",
+  "common.photo": "Fotó",
+  "common.import": "Excel import",
+  "common.dismiss": "Bezár",
+  "user.icon.PORTA": "P",
+  "user.icon.ADMIN": "A",
+  "user.language": "Nyelv:",
+  "user.logout": "Kilépés",
+  "lang.en": "EN",
+  "lang.hu": "HU",
+  "role.PORTA": "PORTA",
+  "role.ADMIN": "ADMIN",
+  "login.username": "Felhasználónév",
+  "login.password": "Jelszó",
+  "login.submit": "Belépés",
+  "banner.com1": "A COM1 port nem elérhető",
+  "banner.pending": "Változások még nincsenek elküldve a vezérlőkre",
+  "tab.visitors": "Vendégek",
+  "tab.residents": "Lakók",
+  "nav.cards": "Kártyák",
+  "nav.residents": "Lakók",
+  "nav.visits": "Látogatások",
+  "nav.log": "Napló",
+  "nav.controllers": "Vezérlők",
+  "nav.users": "Felhasználók",
+  "nav.settings": "Beállítások",
+  "control.title": "Vezérlés",
+  "control.gate_f": "Kapu F",
+  "control.gate_l": "Kapu L",
+  "control.key": "Kulcsfelvétel",
+  "control.open_once": "Egyszeri nyitás",
+  "control.hold": "Állandó nyitás",
+  "control.in_disabled": "Befelé olvasó tiltva",
+  "control.out_disabled": "Kifelé olvasó tiltva",
+  "control.reader_disabled": "Olvasó tiltva",
+  "visit.checkin": "Új belépés",
+  "visit.filter": "Szűrő: kód vagy név",
+  "visit.category": "Kategória",
+  "visit.category.VISITOR": "VENDÉG",
+  "visit.category.WORKER": "DOLGOZÓ",
+  "visit.type": "Típus",
+  "visit.type.DAY": "NAPPALI",
+  "visit.type.NIGHT": "ÉJSZAKAI",
+  "visit.card": "Kártya",
+  "visit.host": "Vendégfogadó",
+  "visit.host_search": "Vendégfogadó",
+  "visit.arrival": "Érkezés",
+  "visit.departure": "Távozás",
+  "visit.validity": "Érvényesség",
+  "visit.no_end": "nincs lejárat",
+  "visit.checkout": "Kiléptet",
+  "visit.confirm_checkout": "{name} kiléptetése, kártya {code}?",
+  "visit.in_by": "Rögzítette",
+  "visit.out_at": "Kilépés",
+  "visit.out_by": "Kiléptette",
+  "visit.date_from": "Dátum -tól",
+  "visit.date_to": "Dátum -ig",
+  "visit.open_only": "Csak nyitott",
+  "host.visits": "{n} látogatás / 30 nap",
+  "host.open": "Most: {day} nappali, {night} éjszakai",
+  "limit.bar": "Limit elérve: max {day} nappali és {night} éjszakai vendégkártya",
+  "ban.badge": "Vendégfogadás tiltva {date}-ig",
+  "ban.bar": "Vendégfogadás tiltva {date}-ig: {reason}",
+  "events.title": "Élő események",
+  "events.unknown": "Ismeretlen kártya",
+  "col.time": "Idő",
+  "col.reader": "Olvasó",
+  "col.event": "Esemény",
+  "col.code": "Kód",
+  "col.name": "Név",
+  "col.room": "Szoba",
+  "col.type": "Típus",
+  "col.access": "Hozzáférés",
+  "col.rfid": "RFID (dec / hex)",
+  "col.ban": "Tiltás",
+  "col.visits_30d": "Vendégek 30 napban",
+  "col.open": "Vendégkártyák most",
+  "col.note": "Megjegyzés",
+  "col.username": "Felhasználónév",
+  "col.role": "Szerep",
+  "col.lang": "Nyelv",
+  "col.active": "Aktív",
+  "col.size": "Méret",
+  "col.date": "Dátum",
+  "col.file": "Név",
+  "event.1": "Bejárat",
+  "event.2": "Kijárat",
+  "event.3": "Áthaladás",
+  "event.13": "Elutasítva",
+  "event.14": "Útvonal hiba",
+  "event.16": "CardX",
+  "event.20": "Újraindulás",
+  "event.22": "Táp be",
+  "event.23": "Táp ki",
+  "event.24": "Akkumulátor ki",
+  "event.37": "Olvasó tiltva",
+  "event.41": "Lejárt kártya",
+  "event.other": "Esemény {code}",
+  "reader.1": "F kapu be",
+  "reader.2": "F kapu ki",
+  "reader.3": "L kapu be",
+  "reader.4": "L kapu ki",
+  "reader.5": "Kulcsfelvétel",
+  "controller.1": "F kapu",
+  "controller.2": "L kapu",
+  "controller.3": "Kulcsfelvétel",
+  "field.name": "Név",
+  "field.note": "Megjegyzés",
+  "field.room": "Szoba",
+  "field.card_code": "Kártyakód",
+  "field.rfid": "RFID-szám",
+  "field.type": "Típus",
+  "field.access": "Hozzáférés",
+  "field.username": "Felhasználónév",
+  "field.role": "Szerep",
+  "field.active": "Aktív",
+  "resident.inside_f": "F oldalon bent",
+  "resident.inside_l": "L oldalon bent",
+  "resident.search": "Keresés: név, szoba, kártyakód",
+  "resident.ban_button": "Vendégfogadás tiltása",
+  "ban.title": "Vendégfogadás tiltása – {name} ({room})",
+  "ban.until": "Tiltás vége",
+  "ban.reason": "Indok",
+  "ban.hint": "A tiltás nem oldható fel, a végdátumon lejár. Új tiltás felülírja az előzőt.",
+  "resident.new": "Új lakó",
+  "resident.edit": "Lakó szerkesztése",
+  "resident.photo_remove": "Fotó törlése",
+  "resident.photo_choose": "Fotó kiválasztása",
+  "resident.card": "Kártyakód",
+  "resident.card_none": "nincs",
+  "resident.confirm_delete": "{name} törlése?",
+  "card.new": "Új kártya",
+  "card.edit": "Kártya szerkesztése",
+  "card.read_at": "Olvasás: {reader}",
+  "card.read_choose": "Olvasó kiválasztása",
+  "card.go_holder": "Ugrás birtokosra",
+  "card.type.PERMANENT": "Állandó",
+  "card.type.TEMPORARY": "Ideiglenes",
+  "card.access.ALL": "Mindenhova",
+  "card.access.F_ONLY": "Csak F kapu",
+  "card.access.L_ONLY": "Csak L kapu",
+  "card.access.NONE": "Nincs jog",
+  "card.confirm_delete": "{code} kártya törlése?",
+  "enroll.card_exists": "A kártya már regisztrálva van, kód: {code}",
+  "enroll.cancelled": "Az olvasás megszakítva",
+  "import.done": "{n} sor importálva",
+  "import.row": "{n}. sor",
+  "controllers.name": "Név",
+  "controllers.address": "Cím",
+  "controllers.state": "Állapot",
+  "controllers.last_reply": "Utolsó válasz",
+  "controllers.clock": "Vezérlő órája",
+  "controllers.model": "Típus",
+  "controllers.pending": "Letöltés vár",
+  "controllers.enabled": "Engedélyezve",
+  "controllers.state.off": "kikapcsolva",
+  "controllers.state.offline": "nem elérhető",
+  "controllers.state.pending": "letöltésre vár",
+  "controllers.state.online": "online",
+  "controllers.sync": "Órák szinkronizálása",
+  "controllers.send": "Küldés a vezérlőkre",
+  "controllers.send_warning": "A kártyákat a vezérlők kb. 20 másodpercig elutasítják, amíg a kártyatábla íródik.",
+  "controllers.confirm_off": "{name} kikapcsolása?",
+  "download.step": "{step}. lépés / {steps}",
+  "download.percent": "{percent} %",
+  "download.done": "Kész",
+  "users.new": "Új felhasználó",
+  "users.edit": "Felhasználó szerkesztése",
+  "users.password": "Jelszó beállítása",
+  "users.password_title": "Jelszó beállítása – {name}",
+  "users.initial_password": "Kezdő jelszó",
+  "users.new_password": "Új jelszó",
+  "setting.backup_time": "Napi mentés ideje",
+  "setting.backup_time.range": "ÓÓ:PP, 00:00–23:59",
+  "setting.log_level": "Naplószint",
+  "setting.log_level.range": "0, 1, 3 vagy 10",
+  "setting.log_keep_days": "Naplófájlok megőrzése, nap",
+  "setting.log_keep_days.range": "7–365",
+  "settings.current": "Jelenlegi: {value}",
+  "settings.backup_now": "Biztonsági mentés most",
+  "settings.backups": "Mentések",
+  "size.kb": "{n} KB",
+  "size.mb": "{n} MB",
+  "error.invalid": "Érvénytelen érték: {detail}",
+  "error.setting_invalid": "Érvénytelen beállítás: {detail}",
+  "error.import_room": "A szoba nincs a szobalistában",
+  "error.import_card_code": "Nincs ilyen kódú szabad, állandó kártya",
+  "error.photo_invalid": "A fotó legfeljebb 150 KB-os JPEG lehet",
+  "error.password_short": "A jelszó legalább 8 karakter legyen",
+  "error.login_failed": "Hibás felhasználónév vagy jelszó",
+  "error.unauthorized": "Nincs bejelentkezve",
+  "error.forbidden": "Nem engedélyezett",
+  "error.not_found": "Nem található",
+  "error.card_taken": "A kártya már nem szabad",
+  "error.visit_closed": "A látogatás már le van zárva",
+  "error.card_in_use": "A kártya használatban van: {detail}",
+  "error.controller_disabled": "A vezérlő ki van kapcsolva",
+  "error.card_exists": "Az RFID-szám már létezik",
+  "error.code_exists": "A kártyakód már létezik",
+  "error.card_limit": "Elérte a 3008 kártyás korlátot",
+  "error.username_exists": "A felhasználónév már létezik",
+  "error.last_admin": "Az utolsó aktív ADMIN nem módosítható",
+  "error.enroll_running": "Már fut egy kártyaolvasás",
+  "error.download_running": "Már fut egy küldés",
+  "error.database": "Adatbázishiba",
+  "error.enroll_timeout": "30 másodpercen belül nem érkezett kártya",
+  "error.hw_timeout": "A vezérlő nem válaszolt",
+  "error.hw_protocol": "Vezérlő protokollhiba",
+  "error.hw_port": "COM1 porthiba",
+  "error.network": "A szerver nem érhető el",
+  "error.unknown": "Váratlan hiba"
+}, en: {
+  "app.name": "KDNP Porta modul",
+  "app.version": "v1.0",
+  "app.title": "KDNP Porta modul",
+  "common.yes": "Yes",
+  "common.no": "No",
+  "common.save": "Save",
+  "common.cancel": "Cancel",
+  "common.close": "Close",
+  "common.start": "Start",
+  "common.search": "Search",
+  "common.new": "New",
+  "common.edit": "Edit",
+  "common.delete": "Delete",
+  "common.saved": "Saved",
+  "common.all": "All",
+  "common.prev": "Previous",
+  "common.next": "Next",
+  "common.page": "{page} / {pages}",
+  "common.photo": "Photo",
+  "common.import": "Import from Excel",
+  "common.dismiss": "Dismiss",
+  "user.icon.PORTA": "P",
+  "user.icon.ADMIN": "A",
+  "user.language": "Language:",
+  "user.logout": "Log out",
+  "lang.en": "EN",
+  "lang.hu": "HU",
+  "role.PORTA": "PORTA",
+  "role.ADMIN": "ADMIN",
+  "login.username": "Username",
+  "login.password": "Password",
+  "login.submit": "Log in",
+  "banner.com1": "COM1 unavailable",
+  "banner.pending": "Changes not yet sent to the controllers",
+  "tab.visitors": "Visitors",
+  "tab.residents": "Residents",
+  "nav.cards": "Cards",
+  "nav.residents": "Residents",
+  "nav.visits": "Visits",
+  "nav.log": "Log",
+  "nav.controllers": "Controllers",
+  "nav.users": "Users",
+  "nav.settings": "Settings",
+  "control.title": "Control",
+  "control.gate_f": "Gate F",
+  "control.gate_l": "Gate L",
+  "control.key": "Key pickup",
+  "control.open_once": "One-time open",
+  "control.hold": "Permanent open",
+  "control.in_disabled": "In reader disabled",
+  "control.out_disabled": "Out reader disabled",
+  "control.reader_disabled": "Reader disabled",
+  "visit.checkin": "New check-in",
+  "visit.filter": "Filter: card code or name",
+  "visit.category": "Category",
+  "visit.category.VISITOR": "VISITOR",
+  "visit.category.WORKER": "WORKER",
+  "visit.type": "Visit type",
+  "visit.type.DAY": "DAY",
+  "visit.type.NIGHT": "NIGHT",
+  "visit.card": "Card",
+  "visit.host": "Host",
+  "visit.host_search": "Host",
+  "visit.arrival": "Arrival",
+  "visit.departure": "Departure",
+  "visit.validity": "Validity",
+  "visit.no_end": "no end",
+  "visit.checkout": "Check out",
+  "visit.confirm_checkout": "Check out {name}, card {code}?",
+  "visit.in_by": "Checked in by",
+  "visit.out_at": "Check-out time",
+  "visit.out_by": "Checked out by",
+  "visit.date_from": "Date from",
+  "visit.date_to": "Date to",
+  "visit.open_only": "Open only",
+  "host.visits": "{n} visits / 30 days",
+  "host.open": "Now: {day} day, {night} night",
+  "limit.bar": "Limit reached: max {day} day and {night} night guest cards",
+  "ban.badge": "No visitors until {date}",
+  "ban.bar": "No visitors until {date}: {reason}",
+  "events.title": "Live events",
+  "events.unknown": "Unknown card",
+  "col.time": "Time",
+  "col.reader": "Reader",
+  "col.event": "Event",
+  "col.code": "Code",
+  "col.name": "Name",
+  "col.room": "Room",
+  "col.type": "Type",
+  "col.access": "Access",
+  "col.rfid": "RFID (dec / hex)",
+  "col.ban": "Ban",
+  "col.visits_30d": "Visits in 30 days",
+  "col.open": "Guest cards now",
+  "col.note": "Note",
+  "col.username": "Username",
+  "col.role": "Role",
+  "col.lang": "Language",
+  "col.active": "Active",
+  "col.size": "Size",
+  "col.date": "Date",
+  "col.file": "Name",
+  "event.1": "Entry",
+  "event.2": "Exit",
+  "event.3": "Pass",
+  "event.13": "Denied",
+  "event.14": "Path error",
+  "event.16": "CardX",
+  "event.20": "Reset",
+  "event.22": "DC on",
+  "event.23": "DC off",
+  "event.24": "Battery off",
+  "event.37": "Reader disabled",
+  "event.41": "Expired",
+  "event.other": "Event {code}",
+  "reader.1": "F gate - IN",
+  "reader.2": "F gate - OUT",
+  "reader.3": "L gate - IN",
+  "reader.4": "L gate - OUT",
+  "reader.5": "Key pickup",
+  "controller.1": "F gate",
+  "controller.2": "L gate",
+  "controller.3": "Key pickup",
+  "field.name": "Name",
+  "field.note": "Note",
+  "field.room": "Room",
+  "field.card_code": "Card code",
+  "field.rfid": "RFID number",
+  "field.type": "Type",
+  "field.access": "Access",
+  "field.username": "Username",
+  "field.role": "Role",
+  "field.active": "Active",
+  "resident.inside_f": "F side inside",
+  "resident.inside_l": "L side inside",
+  "resident.search": "Search: name, room, card code",
+  "resident.ban_button": "Ban visitors",
+  "ban.title": "Ban visitors – {name} ({room})",
+  "ban.until": "Ban end date",
+  "ban.reason": "Reason",
+  "ban.hint": "The ban cannot be lifted; it ends by itself on the end date. A new ban overwrites the previous one.",
+  "resident.new": "New resident",
+  "resident.edit": "Edit resident",
+  "resident.photo_remove": "Remove photo",
+  "resident.photo_choose": "Choose photo",
+  "resident.card": "Card code",
+  "resident.card_none": "none",
+  "resident.confirm_delete": "Delete {name}?",
+  "card.new": "New card",
+  "card.edit": "Edit card",
+  "card.read_at": "Read at: {reader}",
+  "card.read_choose": "Choose reader",
+  "card.go_holder": "Go to holder",
+  "card.type.PERMANENT": "PERMANENT",
+  "card.type.TEMPORARY": "TEMPORARY",
+  "card.access.ALL": "ALL",
+  "card.access.F_ONLY": "F_ONLY",
+  "card.access.L_ONLY": "L_ONLY",
+  "card.access.NONE": "NONE",
+  "card.confirm_delete": "Delete card {code}?",
+  "enroll.card_exists": "Card already registered, code {code}",
+  "enroll.cancelled": "Card read cancelled",
+  "import.done": "{n} rows imported",
+  "import.row": "Row {n}",
+  "controllers.name": "Name",
+  "controllers.address": "Address",
+  "controllers.state": "State",
+  "controllers.last_reply": "Last reply",
+  "controllers.clock": "Controller clock",
+  "controllers.model": "Model",
+  "controllers.pending": "Download pending",
+  "controllers.enabled": "Enabled",
+  "controllers.state.off": "switched off",
+  "controllers.state.offline": "offline",
+  "controllers.state.pending": "download pending",
+  "controllers.state.online": "online",
+  "controllers.sync": "Sync clocks now",
+  "controllers.send": "Send to controllers",
+  "controllers.send_warning": "Cards are refused at that controller for about 20 seconds while its card table is rewritten.",
+  "controllers.confirm_off": "Switch off {name}?",
+  "download.step": "Step {step} of {steps}",
+  "download.percent": "{percent} %",
+  "download.done": "Done",
+  "users.new": "New user",
+  "users.edit": "Edit user",
+  "users.password": "Set password",
+  "users.password_title": "Set password – {name}",
+  "users.initial_password": "Initial password",
+  "users.new_password": "New password",
+  "setting.backup_time": "Daily backup time",
+  "setting.backup_time.range": "HH:MM, 00:00–23:59",
+  "setting.log_level": "Log level",
+  "setting.log_level.range": "0, 1, 3 or 10",
+  "setting.log_keep_days": "Log files kept, days",
+  "setting.log_keep_days.range": "7–365",
+  "settings.current": "Current: {value}",
+  "settings.backup_now": "Backup now",
+  "settings.backups": "Backups",
+  "size.kb": "{n} KB",
+  "size.mb": "{n} MB",
+  "error.invalid": "Invalid value: {detail}",
+  "error.setting_invalid": "Invalid setting: {detail}",
+  "error.import_room": "Room is not in the room list",
+  "error.import_card_code": "No free PERMANENT card with this code",
+  "error.photo_invalid": "Photo must be a JPEG of at most 150 KB",
+  "error.password_short": "The password must have at least 8 characters",
+  "error.login_failed": "Wrong username or password",
+  "error.unauthorized": "Not logged in",
+  "error.forbidden": "Not allowed",
+  "error.not_found": "Not found",
+  "error.card_taken": "Card no longer free",
+  "error.visit_closed": "Visit is already checked out",
+  "error.card_in_use": "Card in use: {detail}",
+  "error.controller_disabled": "Controller is switched off",
+  "error.card_exists": "RFID number already exists",
+  "error.code_exists": "Card code already exists",
+  "error.card_limit": "The limit of 3008 cards is reached",
+  "error.username_exists": "Username already exists",
+  "error.last_admin": "The last active ADMIN cannot be changed",
+  "error.enroll_running": "A card read is already running",
+  "error.download_running": "A download is already running",
+  "error.database": "Database error",
+  "error.enroll_timeout": "No card read within 30 seconds",
+  "error.hw_timeout": "Controller did not answer",
+  "error.hw_protocol": "Controller protocol error",
+  "error.hw_port": "COM1 port error",
+  "error.network": "Server not reachable",
+  "error.unknown": "Unexpected error",
+  "log.title": "Log",
+  "log.from": "Date from",
+  "log.to": "Date to",
+  "log.source": "Type",
+  "log.source.all": "All",
+  "log.source.event": "Passage",
+  "log.source.audit": "Action",
+  "log.action": "Action",
+  "log.action.all": "All actions",
+  "log.group.passages": "Passages",
+  "log.group.actions": "Actions",
+  "log.search": "Search: person, card code, RFID, user, place",
+  "log.refresh": "Refresh",
+  "log.prev": "Previous",
+  "log.next": "Next",
+  "log.page": "{page} / {pages}",
+  "log.col.time": "Time",
+  "log.col.type": "Type",
+  "log.col.action": "Action",
+  "log.col.user": "User",
+  "log.col.code": "Card code",
+  "log.col.rfid": "RFID number",
+  "log.col.person": "Person",
+  "log.col.place": "Place",
+  "log.col.details": "Details",
+  "action.LOGIN": "Login",
+  "action.LOGIN_FAILED": "Login failed",
+  "action.VISIT_CHECKIN": "Visit check-in",
+  "action.VISIT_CHECKOUT": "Visit check-out",
+  "action.HW_WRITE_FAILED": "Controller write failed",
+  "action.GATE_OPEN": "One-time open",
+  "action.GATE_HOLD_ON": "Permanent open on",
+  "action.GATE_HOLD_OFF": "Permanent open off",
+  "action.READER_DISABLE": "Reader disabled",
+  "action.READER_ENABLE": "Reader enabled",
+  "action.CARD_READ": "Card read",
+  "action.CARD_ADD": "Card added",
+  "action.CARD_EDIT": "Card changed",
+  "action.CARD_DELETE": "Card deleted",
+  "action.RESIDENT_ADD": "Resident added",
+  "action.RESIDENT_EDIT": "Resident changed",
+  "action.RESIDENT_DELETE": "Resident deleted",
+  "action.RESIDENT_PHOTO": "Resident photo changed",
+  "action.BAN_SET": "Visitor ban set",
+  "action.IMPORT_CARDS": "Cards imported",
+  "action.IMPORT_RESIDENTS": "Residents imported",
+  "action.DOWNLOAD_START": "Send to controllers started",
+  "action.DOWNLOAD_DONE": "Send to controllers done",
+  "action.DOWNLOAD_FAILED": "Send to controllers failed",
+  "action.CLOCK_SYNC": "Clocks synchronised",
+  "action.CONTROLLER_OFFLINE": "Controller offline",
+  "action.CONTROLLER_ONLINE": "Controller online",
+  "action.COM_LOST": "COM1 lost",
+  "action.COM_OPEN": "COM1 opened",
+  "action.CONTROLLER_ENABLE": "Controller switched on",
+  "action.CONTROLLER_DISABLE": "Controller switched off",
+  "action.USER_ADD": "User added",
+  "action.USER_EDIT": "User changed",
+  "action.PASSWORD_SET": "Password set",
+  "action.SETTINGS_CHANGE": "Settings changed",
+  "action.BACKUP_DONE": "Backup done",
+  "action.BACKUP_FAILED": "Backup failed"
+} };
+const NEW = {
+  'nav.visitors': ['Vendégek', 'Visitors'], 'nav.control': ['Vezérlés', 'Control'], 'nav.live': ['Élő események', 'Live events'],
+  'ui.dark': ['Sötét', 'Dark'], 'ui.light': ['Világos', 'Light'], 'ui.collapse': ['Menü összecsukása', 'Collapse menu'], 'ui.expand': ['Menü kinyitása', 'Expand menu'],
+  'ui.today': ['Ma', 'Today'], 'ui.tomorrow': ['Holnap', 'Tomorrow'], 'ui.yesterday': ['Tegnap', 'Yesterday'],
+  'f.overdue': ['Lejárt', 'Overdue'], 'f.today': ['Ma távozik', 'Leaving today'], 'f.night': ['Éjszakai', 'Night'], 'f.worker': ['Dolgozó', 'Worker'],
+  'f.banned': ['Tiltott', 'Banned'], 'f.guests': ['Van vendége', 'Has guests'], 'f.refused': ['Elutasított', 'Refused'], 'f.free': ['Szabad', 'Free'],
+  'ui.rows': ['{n} sor', '{n} rows'], 'ui.none': ['Nincs megjeleníthető sor', 'No rows to show'], 'ui.nomatch': ['Nincs találat a szűrésre', 'Nothing matches the filter'],
+  'ui.clear': ['Szűrők törlése', 'Clear filters'], 'ui.holder': ['Birtokos', 'Holder'], 'ui.sent': ['Parancs elküldve: {name}', 'Command sent: {name}'],
+  'ui.normal': ['Normál működés', 'Normal'], 'ui.held': ['Állandóan nyitva', 'Held open'], 'ui.rdoff': ['Olvasó tiltva', 'Reader disabled'],
+  'ui.hold': ['Tartsa a kártyát az olvasóhoz…', 'Hold the card to the reader…'], 'ui.impfile': ['Excel-fájl (.xlsx)', 'Excel file (.xlsx)'],
+  'ui.impcols': ['Oszlopok az első sorban: {c}', 'Columns in the first row: {c}'], 'ui.impall': ['Hibás sor esetén egyetlen sor sem kerül mentésre.', 'If any row is wrong, no row is saved.'],
+  'ui.demoimp': ['Előnézet: a fájl tartalmát nem olvassuk be, mintaeredmény jelenik meg.', 'Preview: the file is not read, a sample result is shown.'],
+  'ui.checkin_ok': ['{name} beléptetve, kártya: {code}', '{name} checked in, card {code}'], 'ui.checkout_ok': ['{name} kiléptetve, a {code} kártya szabad', '{name} checked out, card {code} is free'],
+  'night.auto': ['Nappaliként érkezett, 23:00 után éjszakai lett', 'Arrived as DAY, became NIGHT after 23:00'], 'night.toast': ['{name} 23:00 után is bent van: éjszakai vendég lett', '{name} is still inside after 23:00: now a NIGHT visitor'], 'night.form': ['23:00 és 06:00 között csak éjszakai vendég vehető fel', 'Between 23:00 and 06:00 only NIGHT visitors can be checked in'],
+  'card.register': ['Kártya regisztrálása', 'Register card'],
+  'ban.locked': ['a látogatás nem menthető', 'the visit cannot be saved'],
+  'rep.btn': ['Vendégfogadások mentése', 'Save visits per host'], 'rep.count': ['Darabszám', 'Count'], 'rep.save': ['Mentés CSV-fájlba', 'Save as CSV'], 'rep.month': ['Ez a hónap', 'This month'], 'rep.prev': ['Előző hónap', 'Previous month'],
+  'rep.amount': ['Összeg', 'Amount'], 'rep.none': ['Ebben az időszakban nem volt látogatás', 'No visits in this period'],
+  'ui.session': ['A munkamenet lejárt, jelentkezzen be újra', 'Your session expired, log in again'],
+  'pv.label': ['Előnézet, mintaadatokkal', 'Preview, sample data'], 'pv.out': ['Kijelentkezve', 'Logged out'], 'pv.scn': ['Szcenáriók', 'Scenarios'], 'pv.reset': ['Alaphelyzet', 'Reset'],
+  'pv.sim': ['Élő események szimulálása', 'Simulate live events'], 'pv.demo': ['Belépés az előnézetbe: porta / porta vagy admin / admin', 'Preview logins: porta / porta or admin / admin'],
+};
+const store = { get(k, d) { try { return localStorage.getItem('kdnp.' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('kdnp.' + k, v); } catch {} } };
+const tl = (lang, k, p) => { let s = NEW[k] ? NEW[k][lang === 'hu' ? 0 : 1] : TX[lang][k] ?? TX.en[k] ?? k; if (p) for (const x in p) s = s.replaceAll('{' + x + '}', p[x]); return s; };
+const t = (k, p) => tl(S.lang, k, p), tEn = (k, p) => tl('en', k, p);
+const e = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+
+/* ---- idő ---- */
+let OFF = 0;   // csak az előnézethez: eltolt óra az éjszakai szcenáriókhoz
+const nd = () => new Date(Date.now() + OFF);
+const p2 = (n) => String(n).padStart(2, '0');
+const ds = (d) => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const dts = (d) => ds(d) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+const at = (day, h, m = 0) => { const d = nd(); d.setDate(d.getDate() + day); d.setHours(h, m, 0, 0); return dts(d); };
+const ago = (min) => dts(new Date(nd() - min * 6e4));
+const now = () => dts(nd()), today = () => ds(nd()), dayStr = (n) => at(n, 0).slice(0, 10);
+const inMonth = () => { const d = nd(), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + 1); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return ds(d); };
+// Rövid dátum a listákban; a teljes érték a title-ben látszik
+const rel = (s) => { if (!s) return ''; const d = s.slice(0, 10), h = s.slice(11);
+  const w = d === today() ? t('ui.today') : d === dayStr(1) ? t('ui.tomorrow') : d === dayStr(-1) ? t('ui.yesterday') : d.slice(0, 4) === today().slice(0, 4) ? d.slice(5) : d;
+  return `<span class="mn" title="${e(s)}">${w} ${h}</span>`; };
+
+/* ---- ikonok ---- */
+const IC = { visitors: 'M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6', residents: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
+  control: 'M5 21V4h10v17M3 21h18M12 12.5v.5M15 8h4v13', live: 'M2 12h4l3-8 5 16 3-8h5', cards: 'M3 6h18v12H3zM3 10h18M6 15h4', visits: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M9 14l2 2 4-4',
+  log: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4', controllers: 'M4 5h16v6H4zM4 14h16v6H4zM7 8h.01M7 17h.01M11 8h6M11 17h6', users: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7',
+  settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  open: 'M6 11h12v9H6zM9 11V7a3.5 3.5 0 0 1 6.8-1', moon: 'M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z', sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19',
+  out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9', fold: 'M4 5h16v14H4zM9 5v14M16 10l-2 2 2 2', edit: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', del: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', key: 'M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 11h9v3M17 11v3', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', chev: 'M6 15l6-6 6 6', send: 'M4 12h14M13 6l6 6-6 6', file: 'M7 3h7l4 4v14H7zM14 3v5h4M12 11v6M9.5 14.5L12 17l2.5-2.5' };
+const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const LOGO = `<svg viewBox="0 0 512 512" fill="#fff" aria-hidden="true"><path d="M424.634 67.5982C423.985 31.4392 394.697 2.65587 359.222 3.31549C341.484 3.61531 325.573 11.2309 314.141 23.2239L347.024 36.5962C350.972 34.9171 355.215 33.8977 359.752 33.8378C378.669 33.478 394.344 48.829 394.639 68.1378C394.992 87.3866 379.906 103.337 360.931 103.637C347.318 103.877 335.474 96.0216 329.757 84.4484H297.936C304.948 113.471 330.936 134.699 361.52 134.159C397.055 133.5 425.341 103.697 424.693 67.5982"/><path d="M240.126 512L284.087 467.266L261.576 444.359L195.163 512H240.126Z"/><path d="M224.922 206.597L314.848 298.104V328.626L233.997 246.354C228.988 241.257 224.922 231.243 224.922 223.987V206.537V206.597ZM254.858 84.4483H359.87C358.22 69.8768 347.377 54.7056 334.236 49.3687L218.911 2.41601C205.711 -2.98085 186.854 0.976846 176.836 11.1709L90.976 98.4202C32.3413 158.086 32.3413 254.749 90.976 314.415L202.47 427.869L119.851 511.94H164.873L246.549 428.888L216.554 398.366L231.581 383.075L316.027 469.005C322.745 475.841 335.827 481.358 345.315 481.358H465.118L345.079 359.149V285.032C345.079 275.377 339.657 262.065 332.998 255.229L220.738 140.995C214.904 135.059 214.904 125.345 220.738 119.408L255.035 84.4483V84.3284L254.858 84.4483Z"/></svg>`;
+
+/* =====================================================================
+   2. MINTAADATOK (kitalált nevek) – élesben ezek helyére az API kerül
+   ===================================================================== */
+let D, S;
+const ROOMS = [];
+for (const s of 'FL') { for (let f = 1; f <= 7; f++) for (let r = 1; r <= 13; r++) ROOMS.push(s + f + p2(r)); (s === 'F' ? ['FB1', 'FB2', 'FB3'] : ['LB4', 'LB5', 'LB6', 'LB7', 'LB8', 'LMozgássérült']).forEach((r) => ROOMS.push(r)); }
+ROOMS.push('R1', 'R2', 'R3', 'R4', 'R5');
+function seed() {
+  const L = 'Szabó Kovács Tóth Nagy Horváth Varga Kiss Molnár Németh Farkas Balogh Papp Lakatos Juhász Mészáros Oláh Simon Rácz Fekete Szilágyi'.split(' ');
+  const F = 'Éva Bence Anna Máté Zsófia Dániel Lili Ádám Réka Gergő Nóra Levente Petra Marcell Dóra Áron Eszter Botond Kata Zalán'.split(' ');
+  let id = 0; const residents = [], cards = [];
+  const num = (i) => 3000000 + ((i * 7919137) % 9000000);
+  for (let i = 0; i < 164; i++) {
+    const c = { id: ++id, code: String(i + 1).padStart(4, '0'), number: num(i + 1), type: 'PERMANENT', access: i % 41 === 40 ? 'F_ONLY' : i % 53 === 52 ? 'L_ONLY' : 'ALL' };
+    cards.push(c);
+    if (i < 156) residents.push({ id: 1000 + i, name: L[i % 20] + ' ' + F[(i * 7 + (i / 20 | 0)) % 20], room: ROOMS[(i * 37) % 190], card_id: i % 39 === 38 ? null : c.id, v30: (i * 5) % 9, ban_until: '', ban_note: '', note: '', photo: '' });
+  }
+  for (let i = 0; i < 40; i++) cards.push({ id: ++id, code: String(9001 + i), number: num(400 + i), type: 'TEMPORARY', access: i === 39 ? 'NONE' : 'ALL' });
+  const R = residents;
+  Object.assign(R[3], { ban_until: dayStr(18), ban_note: 'Házirend megsértése, zajos vendég', note: 'Kollégiumi bizottsági tag' });
+  Object.assign(R[47], { ban_until: dayStr(6), ban_note: 'Be nem jelentett éjszakai vendég' });
+  const T = cards.filter((c) => c.type === 'TEMPORARY'); let vid = 0; const visits = [];
+  const V = (ci, name, h, type, arr, dep, note = '', out = '') => visits.push({ id: ++vid, card_id: T[ci].id, code: T[ci].code, name, category: h === null ? 'WORKER' : 'VISITOR', host_id: h === null ? null : R[h].id, host_name: h === null ? '' : R[h].name, host_room: h === null ? '' : R[h].room, type: h === null ? '' : type, arrival: arr, departure: dep, note, in_by: 'Porta', out_at: out, out_by: out ? 'Porta' : '' });
+  V(0, 'Fodor Tamás', 1, 'DAY', at(-2, 14, 10), at(-1, 14, 10), 'Nem hozta vissza a kártyát');
+  V(1, 'Gál Vivien', 12, 'NIGHT', at(-2, 19, 40), at(-1, 10, 0));
+  V(2, 'Takács Olivér', 6, 'DAY', ago(190), at(1, 10, 15));
+  V(3, 'Vincze Hanna', 6, 'DAY', ago(170), at(1, 10, 35));
+  V(4, 'Bodnár Kristóf', 6, 'DAY', ago(95), at(1, 11, 50), 'Csoportmunka');
+  V(5, 'Sipos Luca', 22, 'NIGHT', ago(60), at(1, 9, 0));
+  V(6, 'Kelemen Péter', null, '', at(-6, 7, 45), '', 'Liftkarbantartás, több alkalom');
+  V(7, 'Somogyi Attila', null, '', ago(300), at(0, 23, 30), 'Festés, L4 folyosó');
+  V(8, 'Hegedűs Noémi', 30, 'DAY', ago(45), at(0, 23, 0));
+  V(9, 'Bíró Ákos', 55, 'DAY', ago(33), at(1, 12, 20));
+  V(10, 'Pintér Júlia', 71, 'NIGHT', ago(21), at(2, 9, 0), 'Testvér');
+  V(11, 'Orosz Dávid', 90, 'DAY', ago(8), at(1, 13, 0));
+  for (let i = 0; i < 70; i++) { const d = -1 - (i / 4 | 0); V(12 + i % 18, L[(i * 3 + 5) % 20] + ' ' + F[(i * 11 + 4) % 20], i % 7 === 6 ? null : (i * 13) % 150, i % 4 === 3 ? 'NIGHT' : 'DAY', at(d, 9 + i % 11, (i * 7) % 60), at(d + 1, 9 + i % 11, (i * 7) % 60), '', i % 4 === 3 ? [at(d + 1, 8, (i * 11) % 60), now()].sort()[0] : at(d, 21, (i * 11) % 60)); }
+  D = { residents, cards, visits,
+    controllers: [1, 2, 3].map((i) => ({ id: i, address: i, enabled: true, online: true, pending: false, model: ['ACS-102', 'ACS-102', 'ACS-101'][i - 1] })),
+    doors: { hold: { 1: false, 2: false }, dis: { 1: false, 2: false, 3: false, 4: false, 5: false } },
+    users: [{ id: 1, username: 'admin', name: 'Rendszergazda', role: 'ADMIN', lang: 'hu', active: true }, { id: 2, username: 'porta', name: 'Porta', role: 'PORTA', lang: 'hu', active: true }],
+    settings: { backup_time: '02:30', log_level: '3', log_keep_days: '30' },
+    backups: [0, 1, 2, 3, 4, 5].map((i) => ({ name: 'jantar-' + dayStr(-i).replaceAll('-', '') + '-0230.db', size: 6.4 - i * 0.1, time: at(-i, 2, 30) })),
+    events: [], log: [], inside: { f: 61, l: 58 } };
+  for (let i = 60; i > 0; i--) pushEvent(i * 4, true);
+  const A = (min, action, user, o = {}) => D.log.push({ time: ago(min), source: 'audit', action, user, ok: true, ...o });
+  A(5, 'VISIT_CHECKIN', 'Porta', { code: '9012', person: 'Orosz Dávid', details: 'VISITOR, host ' + R[90].name });
+  A(17, 'GATE_OPEN', 'Porta', { place: 'F gate' }); A(52, 'LOGIN', 'Rendszergazda'); A(53, 'LOGIN_FAILED', '', { ok: false, details: 'admin' });
+  A(80, 'CARD_ADD', 'Rendszergazda', { code: '0164', number: cards[163].number }); A(84, 'DOWNLOAD_DONE', 'Rendszergazda', { place: 'L gate' }); A(85, 'DOWNLOAD_FAILED', 'Rendszergazda', { place: 'L gate', ok: false, details: 'error.hw_timeout' });
+  A(120, 'BAN_SET', 'Porta', { person: R[3].name, details: 'until ' + dayStr(18) }); A(150, 'BACKUP_DONE', '', { details: D.backups[0].name });
+  D.log.sort((a, b) => b.time.localeCompare(a.time));
+}
+const READER_CTRL = { 1: 1, 2: 1, 3: 2, 4: 2, 5: 3 };
+let evN = 0;
+function pushEvent(minAgo = 0, quiet, force) {
+  const i = evN++; let r = 1 + (i * 3 + (i / 5 | 0)) % 5, code = r === 5 ? 3 : r % 2 ? 1 : 2, person = D.residents[(i * 29) % 156], c = D.cards.find((x) => x.id === person.card_id), name = person.name, room = person.room;
+  const odd = force ?? (i % 11 === 7 ? 14 : i % 17 === 9 ? 41 : i % 23 === 12 ? 13 : 0);
+  if (odd) code = odd; if (odd === 41) { const v = D.visits[0]; name = v.name; room = v.host_room; c = D.cards.find((x) => x.id === v.card_id); }   // vendégnél a vendégfogadó szobája
+  if (odd === 'unknown') { code = 13; c = null; name = room = ''; }
+  if (D.doors.dis[r]) code = 37;
+  if (!D.controllers[READER_CTRL[r] - 1].enabled) return;
+  if (!c && odd !== 'unknown') return;
+  const ev = { time: ago(minAgo), reader: r, code, card: c ? c.code : '7340211', known: !!c, name, room };
+  D.events.unshift(ev); D.events.length = Math.min(D.events.length, 50);
+  if (code === 1) D.inside[r < 3 ? 'f' : 'l']++; if (code === 2 && !quiet) D.inside[r < 3 ? 'f' : 'l']--;
+  D.log.unshift({ time: ev.time, source: 'event', action: 'EVENT_' + code, user: '', code: c ? c.code : '', number: c ? c.number : 7340211, person: name, place: tEn('reader.' + r), details: '', ok: [1, 2, 3].includes(code) });
+}
+const audit = (action, o = {}) => D.log.unshift({ time: now(), source: 'audit', action, user: S.user?.name ?? '', ok: true, ...o });
+
+/* ---- éjszakai szabály: 23:00 és 06:00 között bent lévő vendég éjszakai ---- */
+const NIGHT_FROM = '23:00', NIGHT_TO = '06:00';
+const isNight = (hm) => hm >= NIGHT_FROM || hm < NIGHT_TO;
+const nextDay = (s) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + 1); return ds(d); };
+// Hány 23:00–06:00 sávban volt bent a vendég: érkezéstől a kiléptetésig, nyitott látogatásnál a jelen pillanatig
+function nightsOf(v) {
+  if (v.category !== 'VISITOR') return 0;
+  const a = v.arrival, z = v.out_at || now(); if (a > z) return 0;
+  let n = a.slice(11) < NIGHT_TO ? 1 : 0;   // éjfél után, reggel 6 előtt érkezett
+  for (let d = a.slice(0, 10); d <= z.slice(0, 10); d = nextDay(d)) { const s = d + ' ' + NIGHT_FROM; if (z > s || a >= s && a.slice(0, 10) === d) n++; }
+  return n;
+}
+// A nappali vendég 23:00 után magától éjszakaivá válik
+function syncNights() { return D.visits.filter((v) => v.type === 'DAY' && nightsOf(v) > 0 && (v.type = 'NIGHT', v.auto = true)); }
+
+/* ---- származtatott adatok ---- */
+const openV = () => D.visits.filter((v) => !v.out_at), overdue = (v) => !v.out_at && v.departure && v.departure < now();
+const guests = (r) => { const o = openV().filter((v) => v.host_id === r.id); return { day: o.filter((v) => v.type === 'DAY').length, night: o.filter((v) => v.type === 'NIGHT').length }; };
+const banned = (r) => r.ban_until && r.ban_until >= today(), cardOf = (id) => D.cards.find((c) => c.id === id);
+const freeCards = () => { const used = new Set(openV().map((v) => v.card_id)); return D.cards.filter((c) => c.type === 'TEMPORARY' && !used.has(c.id)); };
+const cState = (c) => !c.enabled ? 'off' : !c.online || S.com1 ? 'offline' : c.pending ? 'pending' : 'online';
+const cName = (i) => t('controller.' + i);
+const ini = (n) => n.split(' ').map((x) => x[0]).slice(0, 2).join('');
+const av = (r, c = 'av') => r.photo ? `<img class="${c}" src="${e(r.photo)}" alt="">` : `<span class="${c}" aria-hidden="true">${e(ini(r.name || '?'))}</span>`;
+
+/* =====================================================================
+   3. OLDALAK ÉS JOGOSULTSÁGOK
+   ===================================================================== */
+const ROLES = { PORTA: ['visitors', 'residents', 'control', 'live'], ADMIN: ['cards', 'residents', 'visits', 'log', '-', 'controllers', 'users', 'settings'] };
+const lt = (s) => `<span class="tag ${s === 'NIGHT' ? 'n' : 'o'}">${e(t('visit.type.' + s))}</span>`;
+const catTag = (v) => v.category === 'WORKER' ? `<span class="tag">${e(t('visit.category.WORKER'))}</span>` : v.auto ? `<span title="${e(t('night.auto'))}">${lt(v.type)}</span>` : lt(v.type);
+const hostT = (v) => v.host_name ? `${e(v.host_name)} <span class="mu">${e(v.host_room)}</span>` : '';
+const depT = (v) => v.departure ? rel(v.departure) : `<span class="mu">${e(t('visit.no_end'))}</span>`;
+const ibtn = (act, id, i, label, c = '') => `<button class="ib ${c}" data-act="${act}" data-id="${id}" title="${e(label)}" aria-label="${e(label)}">${ic(i)}</button>`;
+const search = (ph) => `<input type="text" class="grow" data-f="q" id="q" value="${e(S.f.q ?? '')}" placeholder="${e(ph)}" aria-label="${e(ph)}">`;
+const btn = (act, label, i, c = '') => `<button class="b ${c}" data-act="${act}">${i ? ic(i) : ''}${e(label)}</button>`;
+const chips = (list) => `<div class="chips" data-chips>${list.map(([k, l, n, hot]) => `<button data-chip="${k}" aria-pressed="${(S.f.chip || '') === k}" class="${hot && n ? 'hot' : ''}">${e(l)}${n === undefined ? '' : `<b>${n}</b>`}</button>`).join('')}</div>`;
+const has = (q, ...a) => !q || a.some((x) => norm(x).includes(q));
+const evText = (c, f = t) => TX.en['event.' + c] ? f('event.' + c) : f('event.other', { code: c });
+const evCols = () => [
+  { l: t('col.time'), h: (x) => rel(x.time) }, { l: t('col.reader'), h: (x) => e(t('reader.' + x.reader)) },
+  { l: t('col.event'), h: (x) => e(evText(x.code)), c: 'hotc' },
+  { l: t('col.room'), h: (x) => x.room ? e(x.room) : '<span class="mu">–</span>' }, { l: t('col.code'), h: (x) => e(x.card), c: 'mn' },
+  { l: t('col.name'), h: (x) => e(x.known ? x.name : t('events.unknown')), c: 'nm' }];
+const evRed = (x) => [13, 14, 16, 37, 41].includes(x.code) ? 'red' : '';
+const chipDo = (k) => S.f.chip === k;
+
+const PAGES = {
+  visitors: {
+    acts: () => btn('checkin', t('visit.checkin'), 'plus', 'p'),
+    tools: () => search(t('visit.filter')), chips: () => { const o = openV(); return [['', t('common.all'), o.length], ['overdue', t('f.overdue'), o.filter(overdue).length, 1], ['today', t('f.today'), o.filter((v) => !overdue(v) && v.departure.startsWith(today())).length], ['night', t('f.night'), o.filter((v) => v.type === 'NIGHT').length], ['worker', t('f.worker'), o.filter((v) => v.category === 'WORKER').length]]; },
+    rows: () => openV().filter((v) => has(norm(S.f.q), v.code, v.name) && (!S.f.chip || chipDo('overdue') && overdue(v) || chipDo('today') && !overdue(v) && v.departure.startsWith(today()) || chipDo('night') && v.type === 'NIGHT' || chipDo('worker') && v.category === 'WORKER')),
+    sort: [5, 1], red: (v) => overdue(v) ? 'red' : '', all: true, dock: true,
+    cols: () => [{ l: t('col.code'), h: (v) => e(v.code), s: (v) => v.code, c: 'mn' }, { l: t('col.name'), h: (v) => e(v.name), s: (v) => v.name, c: 'nm' },
+      { l: t('visit.type'), h: catTag, s: (v) => v.category + v.type }, { l: t('visit.host'), h: hostT, s: (v) => v.host_name },
+      { l: t('visit.arrival'), h: (v) => rel(v.arrival), s: (v) => v.arrival, c: 'opt' }, { l: t('visit.departure'), h: depT, s: (v) => v.departure || '9999', c: 'hotc' },
+      { l: t('col.note'), h: (v) => `<span title="${e(v.note)}">${e(v.note)}</span>`, s: (v) => v.note, c: 'wd mu' },
+      { l: '', h: (v) => `<button class="lk" data-act="checkout" data-id="${v.id}">${e(t('visit.checkout'))}</button>`, c: 'act' }],
+  },
+  residents: {
+    acts: () => S.role === 'ADMIN' ? btn('imp', t('common.import'), 'file') + btn('resnew', t('resident.new'), 'plus', 'p') : `<span>${e(t('resident.inside_f'))}: <b id="inF"></b></span><span>${e(t('resident.inside_l'))}: <b id="inL"></b></span>`,
+    tools: () => search(t('resident.search')), chips: () => [['', t('common.all'), D.residents.length], ['guests', t('f.guests'), new Set(openV().map((v) => v.host_id).filter(Boolean)).size], ['banned', t('f.banned'), D.residents.filter(banned).length]],
+    rows: () => D.residents.filter((r) => has(norm(S.f.q), r.name, r.room, cardOf(r.card_id)?.code) && (!S.f.chip || chipDo('banned') && banned(r) || chipDo('guests') && (guests(r).day + guests(r).night))),
+    sort: [1, 1], click: (r) => S.role === 'ADMIN' ? resDialog(r) : (S.sel = S.sel === r.id ? null : r.id, drawTable(), drawDetail()), detail: () => S.role === 'PORTA', dock: true,
+    cols: () => { const adm = S.role === 'ADMIN', cs = [{ l: '', h: (r) => av(r) }, { l: t('col.name'), h: (r) => e(r.name), s: (r) => r.name, c: 'nm' }, { l: t('col.room'), h: (r) => e(r.room), s: (r) => r.room }, { l: t('col.code'), h: (r) => e(cardOf(r.card_id)?.code), s: (r) => cardOf(r.card_id)?.code ?? '', c: 'mn' }];
+      if (adm) cs.push({ l: t('col.visits_30d'), h: (r) => r.v30, s: (r) => r.v30, c: 'r mn' });
+      cs.push({ l: t('col.open'), h: (r) => { const g = guests(r); return g.day + g.night ? e(t('host.open', g)) : '<span class="mu">–</span>'; }, s: (r) => { const g = guests(r); return g.day + g.night; } },
+        { l: t('col.ban'), h: (r) => banned(r) ? `<span class="tag e" title="${e(t('ban.bar', { date: r.ban_until, reason: r.ban_note }))}">${e(r.ban_until)}</span>` : '', s: (r) => banned(r) ? r.ban_until : '' });
+      if (adm) cs.push({ l: '', c: 'act', h: (r) => ibtn('resedit', r.id, 'edit', t('common.edit')) + ibtn('resdel', r.id, 'del', t('common.delete'), 'x') });
+      return cs; },
+  },
+  live: {
+    tools: () => '', chips: () => [['', t('common.all'), D.events.length], ['refused', t('f.refused'), D.events.filter(evRed).length, 1]],
+    rows: () => D.events.filter((x) => !S.f.chip || evRed(x)), red: evRed, all: true, cols: evCols,
+  },
+  control: { custom: () => `<div class="scr"><div class="gates">${[1, 2, 3].map(gateCard).join('')}</div></div>` },
+  cards: {
+    acts: () => btn('imp', t('common.import'), 'file') + btn('cardnew', t('card.new'), 'plus', 'p'),
+    tools: () => search(t('common.search')), chips: () => [['', t('common.all'), D.cards.length], ['PERMANENT', t('card.type.PERMANENT'), D.cards.filter((c) => c.type === 'PERMANENT').length], ['TEMPORARY', t('card.type.TEMPORARY'), D.cards.filter((c) => c.type === 'TEMPORARY').length], ['free', t('f.free'), D.cards.filter((c) => !holder(c)).length]],
+    rows: () => D.cards.filter((c) => has(norm(S.f.q), c.code, c.number, hex(c.number), holder(c)?.name) && (!S.f.chip || c.type === S.f.chip || chipDo('free') && !holder(c))),
+    sort: [0, 1], click: (c) => cardDialog(c),
+    cols: () => [{ l: t('col.code'), h: (c) => e(c.code), s: (c) => c.code, c: 'nm mn' }, { l: t('col.rfid'), h: (c) => `${c.number} <span class="mu">/ ${hex(c.number)}</span>`, s: (c) => c.number, c: 'mn' },
+      { l: t('col.type'), h: (c) => `<span class="tag ${c.type === 'TEMPORARY' ? '' : 'o'}">${e(t('card.type.' + c.type))}</span>`, s: (c) => c.type }, { l: t('col.access'), h: (c) => c.access === 'NONE' ? `<span class="tag e">${e(t('card.access.NONE'))}</span>` : e(t('card.access.' + c.access)), s: (c) => c.access },
+      { l: t('ui.holder'), h: (c) => { const o = holder(c); return !o ? '<span class="mu">–</span>' : o.res ? `<button class="lk" style="padding:0" data-act="holder" data-id="${o.res}" title="${e(t('card.go_holder'))}">${e(o.name)}</button>` : e(o.name); }, s: (c) => holder(c)?.name ?? '' },
+      { l: '', c: 'act', h: (c) => ibtn('cardedit', c.id, 'edit', t('common.edit')) + ibtn('carddel', c.id, 'del', t('common.delete'), 'x') }],
+  },
+  visits: {
+    acts: () => btn('report', t('rep.btn'), 'file'),
+    tools: () => `${search(t('common.search'))}<label>${e(t('visit.date_from'))} <input type="date" id="vf" data-f="from" value="${e(S.f.from ?? '')}"></label><label>${e(t('visit.date_to'))} <input type="date" id="vt" data-f="to" value="${e(S.f.to ?? '')}"></label>`,
+    chips: () => [['', t('common.all')], ['open', t('visit.open_only'), openV().length], ['VISITOR', t('visit.category.VISITOR')], ['WORKER', t('visit.category.WORKER')]],
+    rows: () => D.visits.filter((v) => has(norm(S.f.q), v.code, v.name, v.host_name, v.host_room, v.note) && (!S.f.from || v.arrival.slice(0, 10) >= S.f.from) && (!S.f.to || v.arrival.slice(0, 10) <= S.f.to) && (!S.f.chip || v.category === S.f.chip || chipDo('open') && !v.out_at)),
+    sort: [4, -1], red: (v) => overdue(v) ? 'red' : '',
+    cols: () => [{ l: t('col.code'), h: (v) => e(v.code), s: (v) => v.code, c: 'mn' }, { l: t('col.name'), h: (v) => e(v.name), s: (v) => v.name, c: 'nm' }, { l: t('visit.type'), h: catTag, s: (v) => v.category + v.type }, { l: t('visit.host'), h: hostT, s: (v) => v.host_name },
+      { l: t('visit.arrival'), h: (v) => rel(v.arrival), s: (v) => v.arrival }, { l: t('visit.departure'), h: depT, s: (v) => v.departure || '9999', c: 'hotc' }, { l: t('visit.in_by'), h: (v) => e(v.in_by), s: (v) => v.in_by, c: 'mu' },
+      { l: t('visit.out_at'), h: (v) => v.out_at ? `${rel(v.out_at)} <span class="mu" title="${e(t('visit.out_by'))}">${e(v.out_by)}</span>` : '', s: (v) => v.out_at }, { l: t('col.note'), h: (v) => `<span title="${e(v.note)}">${e(v.note)}</span>`, s: (v) => v.note, c: 'wd mu' },
+      { l: '', c: 'act', h: (v) => v.out_at ? '' : `<button class="lk" data-act="checkout" data-id="${v.id}">${e(t('visit.checkout'))}</button>` }],
+  },
+  log: { en: true,   // a napló mindig angol, mint a jelenlegi programban
+    tools: () => { const ev = [1, 2, 3, 13, 14, 16, 20, 22, 23, 24, 37, 41], op = (v, l) => `<option value="${v}" ${S.f.action === v ? 'selected' : ''}>${e(l)}</option>`;
+      return `<input type="text" class="grow" id="q" data-f="q" value="${e(S.f.q ?? '')}" placeholder="${e(tEn('log.search'))}" aria-label="${e(tEn('log.search'))}"><label>${tEn('log.from')} <input type="date" id="lf" data-f="from" value="${e(S.f.from ?? today())}"></label><label>${tEn('log.to')} <input type="date" id="lt" data-f="to" value="${e(S.f.to ?? today())}"></label>
+      <select id="la" data-f="action" aria-label="${tEn('log.action')}"><option value="">${tEn('log.action.all')}</option><optgroup label="${tEn('log.group.passages')}">${ev.map((c) => op('EVENT_' + c, evText(c, tEn))).join('')}</optgroup><optgroup label="${tEn('log.group.actions')}">${Object.keys(TX.en).filter((k) => k.startsWith('action.')).map((k) => op(k.slice(7), tEn(k))).join('')}</optgroup></select>${btn('refresh', tEn('log.refresh'))}`; },
+    chips: () => [['', tEn('log.source.all')], ['event', tEn('log.source.event')], ['audit', tEn('log.source.audit')]],
+    rows: () => D.log.filter((x) => { const d = x.time.slice(0, 10); return d >= (S.f.from ?? today()) && d <= (S.f.to || '9999') && (!S.f.chip || x.source === S.f.chip) && (!S.f.action || x.action === S.f.action) && has(norm(S.f.q), x.person, x.code, x.number, x.user, x.place); }),
+    red: (x) => x.ok ? '' : 'red', sort: [0, -1],
+    cols: () => { const a = (x) => x.source === 'event' ? evText(+x.action.slice(6), tEn) : tEn('action.' + x.action), c = (k, f, cl) => ({ l: tEn('log.col.' + k), h: (x) => e(f(x)), s: (x) => String(f(x) ?? ''), c: cl });
+      return [c('time', (x) => x.time, 'mn'), c('action', a, 'nm hotc'), c('person', (x) => x.person), c('code', (x) => x.code, 'mn'), c('rfid', (x) => x.number, 'mn mu'), c('place', (x) => x.place), c('user', (x) => x.user), c('details', (x) => x.details, 'wd mu')]; },
+  },
+  controllers: {
+    acts: () => btn('sync', t('controllers.sync')) + btn('send', t('controllers.send'), 'send', 'p'), tools: () => '', rows: () => D.controllers, all: true, red: (c) => cState(c) === 'offline' ? 'red' : '',
+    cols: () => [{ l: t('controllers.name'), h: (c) => e(cName(c.id)), c: 'nm' }, { l: t('controllers.state'), h: (c) => `<span class="st ${cState(c)}">${e(t('controllers.state.' + cState(c)))}</span>`, c: 'hotc' }, { l: t('controllers.pending'), h: (c) => e(t(c.pending ? 'common.yes' : 'common.no')) },
+      { l: t('controllers.last_reply'), h: (c) => rel(cState(c) === 'offline' ? S.offAt : c.enabled ? now() : S.offAt) }, { l: t('controllers.clock'), h: (c) => rel(cState(c) === 'offline' || !c.enabled ? S.offAt : now()) }, { l: t('controllers.model'), h: (c) => e(c.model) }, { l: t('controllers.address'), h: (c) => c.address, c: 'mn' },
+      { l: t('controllers.enabled'), c: 'act', h: (c) => `<button class="swi" role="switch" aria-checked="${c.enabled}" aria-label="${e(t('controllers.enabled') + ': ' + cName(c.id))}" data-act="ctrl" data-id="${c.id}"></button>` }],
+  },
+  users: {
+    acts: () => btn('usernew', t('users.new'), 'plus', 'p'), tools: () => '', rows: () => D.users, all: true, click: (u) => userDialog(u),
+    cols: () => [{ l: t('col.username'), h: (u) => e(u.username), s: (u) => u.username, c: 'nm' }, { l: t('col.name'), h: (u) => e(u.name), s: (u) => u.name }, { l: t('col.role'), h: (u) => `<span class="tag ${u.role === 'ADMIN' ? 'n' : 'o'}">${u.role}</span>`, s: (u) => u.role }, { l: t('col.lang'), h: (u) => u.lang.toUpperCase(), s: (u) => u.lang },
+      { l: t('col.active'), h: (u) => u.active ? e(t('common.yes')) : `<span class="mu">${e(t('common.no'))}</span>`, s: (u) => +u.active }, { l: '', c: 'act', h: (u) => ibtn('userpw', u.id, 'key', t('users.password')) + ibtn('useredit', u.id, 'edit', t('common.edit')) }],
+  },
+  settings: { custom: () => `<div class="scr"><div class="sets"><form id="setf" novalidate>
+      ${['backup_time', 'log_level', 'log_keep_days'].map((k) => `<div class="fl"><label for="s-${k}">${e(t('setting.' + k))}</label>${k === 'log_level' ? `<select id="s-${k}">${['0', '1', '3', '10'].map((v) => `<option ${D.settings[k] === v ? 'selected' : ''}>${v}</option>`).join('')}</select>` : `<input type="text" id="s-${k}" value="${e(D.settings[k])}">`}<small>${e(t('setting.' + k + '.range'))} · ${e(t('settings.current', { value: D.settings[k] }))}</small></div>`).join('')}
+      <button class="b p">${e(t('common.save'))}</button> <span class="er" id="seterr" role="alert" style="color:var(--err);font-weight:600"></span></form>
+    <div><div class="top" style="padding:0 0 8px"><h2>${e(t('settings.backups'))}</h2><span class="sp"></span>${btn('backup', t('settings.backup_now'))}</div><div class="list"><div class="tw"><table><thead><tr><th><span>${e(t('col.file'))}</span></th><th class="r"><span>${e(t('col.size'))}</span></th><th><span>${e(t('col.date'))}</span></th></tr></thead><tbody>${D.backups.map((b) => `<tr><td>${e(b.name)}</td><td class="r mn">${b.size.toFixed(1)} MB</td><td>${rel(b.time)}</td></tr>`).join('')}</tbody></table></div></div></div></div></div>` },
+};
+const hex = (n) => n.toString(16).toUpperCase().padStart(6, '0');
+const holder = (c) => { const r = D.residents.find((x) => x.card_id === c.id); if (r) return { name: r.name, res: r.id }; const v = openV().find((x) => x.card_id === c.id); return v && { name: v.name }; };
+
+function gateCard(i) {
+  const c = D.controllers[i - 1], off = !c.enabled, h = D.doors.hold[i], rs = { 1: [[1, 'control.in_disabled'], [2, 'control.out_disabled']], 2: [[3, 'control.in_disabled'], [4, 'control.out_disabled']], 3: [[5, 'control.reader_disabled']] }[i], dis = rs.some(([r]) => D.doors.dis[r]);
+  const st = off ? t('controllers.state.off') : h ? t('ui.held') : dis ? t('ui.rdoff') : t('ui.normal');
+  const sw = (act, id, on, l, bad) => `<button class="sw ${bad ? 'bad' : ''}" role="switch" aria-checked="${on}" data-act="${act}" data-id="${id}" ${off ? 'disabled' : ''}><span>${e(l)}</span><i></i></button>`;
+  return `<section class="gate ${off ? 'off' : ''}"><header><h2>${e(t(['control.gate_f', 'control.gate_l', 'control.key'][i - 1]))}</h2><span class="tag ${!off && (h || dis) ? 'e' : 'o'}">${e(st)}</span></header>
+    ${i < 3 ? `<button class="b p" data-act="gopen" data-id="${i}" ${off ? 'disabled' : ''}>${ic('open')}${e(t('control.open_once'))}</button>${sw('hold', i, h, t('control.hold'))}` : ''}${rs.map(([r, l]) => sw('rdis', r, D.doors.dis[r], t(l), 1)).join('')}</section>`;
+}
+
+/* =====================================================================
+   4. KIRAJZOLÁS
+   ===================================================================== */
+function render() {
+  document.documentElement.lang = S.lang; document.documentElement.dataset.theme = S.theme;
+  drawPv(); const app = $('#app');
+  const themeB = `<button class="n" data-act="theme" title="${e(t(S.theme === 'dark' ? 'ui.light' : 'ui.dark'))}" aria-label="${e(t(S.theme === 'dark' ? 'ui.light' : 'ui.dark'))}">${ic(S.theme === 'dark' ? 'sun' : 'moon')}<span class="t">${e(t(S.theme === 'dark' ? 'ui.light' : 'ui.dark'))}</span></button>`;
+  if (!S.role) {
+    app.className = '';
+    app.innerHTML = `<div class="login"><form id="lgf"><div class="lg"><span>${LOGO}</span><h1>${e(t('app.name'))}</h1></div>
+      <div class="fl"><label for="lu">${e(t('login.username'))}</label><input type="text" id="lu" autocomplete="off"></div><div class="fl"><label for="lp">${e(t('login.password'))}</label><input type="password" id="lp" autocomplete="off"></div>
+      <div class="warn" id="lerr" role="alert" ${S.loginMsg ? '' : 'hidden'}>${e(S.loginMsg ? t(S.loginMsg) : '')}</div><button class="b p">${e(t('login.submit'))}</button>
+      <div class="opt"><button type="button" class="b" data-act="lang">${S.lang === 'hu' ? 'English' : 'Magyar'}</button><button type="button" class="b" data-act="theme">${ic(S.theme === 'dark' ? 'sun' : 'moon')}${e(t(S.theme === 'dark' ? 'ui.light' : 'ui.dark'))}</button></div>
+      <div class="demo">${e(t('pv.demo'))}</div></form></div>`;
+    $('#lu').focus(); return;
+  }
+  const rail = S.rail ?? innerWidth < 860; app.className = rail ? 'rail' : '';
+  const P = PAGES[S.page], T = P.en ? tEn : t;
+  app.innerHTML = `<aside class="side"><div class="brand">${LOGO}<span class="t">${e(t('app.name'))}</span></div><nav id="nav" aria-label="${e(t('app.name'))}"></nav><div class="push"></div>
+    <hr><div class="who"><b>${e(S.user.name)}</b>${S.role}</div>
+    <div class="two">${themeB}<button class="n" data-act="lang" title="${e(t('user.language'))} ${S.lang === 'hu' ? 'EN' : 'HU'}" aria-label="${S.lang === 'hu' ? 'English' : 'Magyar'}"><b>${S.lang === 'hu' ? 'EN' : 'HU'}</b></button></div>
+    <button class="n" data-act="rail" title="${e(t(rail ? 'ui.expand' : 'ui.collapse'))}" aria-label="${e(t(rail ? 'ui.expand' : 'ui.collapse'))}">${ic('fold')}<span class="t">${e(t('ui.collapse'))}</span></button>
+    <button class="n" data-act="logout" title="${e(t('user.logout'))}" aria-label="${e(t('user.logout'))}">${ic('out')}<span class="t">${e(t('user.logout'))}</span></button></aside>
+  <main><div id="bars"></div><div class="top"><h1>${e(T('nav.' + S.page))}</h1><span class="clock" id="clock">${now()}</span><span class="sp"></span>${P.acts ? P.acts() : ''}</div>
+    ${P.custom ? P.custom() : `<div class="tools">${P.tools()}<div id="chips"></div></div><div class="work"><section class="list" id="list"></section><aside class="det" id="det" hidden></aside></div>`}
+    ${P.dock && S.role === 'PORTA' ? '<section class="dock" id="dock"></section>' : ''}</main>`;
+  drawNav(); drawBars(); if (!P.custom) { drawTable(); drawDetail(); } drawLive();
+}
+function drawNav() {
+  const od = openV().filter(overdue).length, act = Object.values(D.doors.hold).concat(Object.values(D.doors.dis)).filter(Boolean).length, bad = D.controllers.filter((c) => cState(c) === 'offline').length, pend = D.controllers.filter((c) => c.enabled && c.pending).length;
+  const b = { visitors: od && [od, t('f.overdue')], control: act && [act, t('ui.held') + ' / ' + t('ui.rdoff'), 'am'], controllers: bad ? [bad, t('controllers.state.offline')] : pend && [pend, t('controllers.state.pending'), 'am'] };
+  $('#nav').innerHTML = ROLES[S.role].map((p) => p === '-' ? '<hr>' : `<button class="n" data-act="go" data-id="${p}" ${p === S.page ? 'aria-current="page"' : ''} title="${e(t('nav.' + p))}">${ic(p)}<span class="t">${e(t('nav.' + p))}</span>${b[p] ? `<span class="bdg ${b[p][2] || ''}" title="${e(b[p][1])}">${b[p][0]}</span>` : ''}</button>`).join('');
+}
+function drawBars() {
+  $('#bars').innerHTML = (S.com1 ? `<div class="bar e" role="alert">${e(t('banner.com1'))}</div>` : '') + (S.role === 'ADMIN' && D.controllers.some((c) => c.enabled && c.pending) ? `<div class="bar w">${e(t('banner.pending'))}${btn('send', t('controllers.send'), 'send')}</div>` : '');
+}
+function tableHtml(cols, rows, red, P) {
+  const so = S.sort;
+  return `<table><thead><tr>${cols.map((c, i) => `<th class="${/\br\b/.test(c.c || '') ? 'r' : c.c === 'opt' ? 'opt' : ''}" ${so && so[0] === i && c.s ? `aria-sort="${so[1] > 0 ? 'ascending' : 'descending'}"` : ''}>${c.s && P ? `<button data-sort="${i}">${e(c.l)}${so && so[0] === i ? (so[1] > 0 ? ' ↑' : ' ↓') : ''}</button>` : `<span>${e(c.l)}</span>`}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map((r) => `<tr class="${red ? red(r) : ''} ${P?.click ? 'ck' : ''} ${P?.detail?.() && S.sel === r.id ? 'on' : ''}" ${P?.click ? `data-row="${r.id}" tabindex="0"` : ''}>${cols.map((c) => `<td class="${c.c || ''}">${c.h(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function drawTable() {
+  const P = PAGES[S.page], box = $('#list'); if (!box) return;
+  if (P.chips) $('#chips').innerHTML = chips(P.chips());
+  const cols = P.cols(); let rows = P.rows(); const T = P.en ? tEn : t;
+  if (S.sort && cols[S.sort[0]]?.s) { const f = cols[S.sort[0]].s, k = S.sort[1]; rows = [...rows].sort((a, b) => { const x = f(a), y = f(b); return k * (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'hu')); }); }
+  const total = rows.length, n = P.all ? 1 : Math.max(1, Math.ceil(total / 50)); S.pg = Math.min(S.pg, n); if (!P.all) rows = rows.slice((S.pg - 1) * 50, S.pg * 50);
+  const filtered = S.f.q || S.f.chip || S.f.action || S.f.from || S.f.to, top = $('.tw', box)?.scrollTop ?? 0;
+  box.innerHTML = `<div class="tw">${total ? tableHtml(cols, rows, P.red, P) : `<div class="empty">${e(T(filtered ? 'ui.nomatch' : 'ui.none'))}${filtered ? `<br><br>${btn('clear', T('ui.clear'))}` : ''}</div>`}</div>
+    <div class="foot"><span>${e(T('ui.rows', { n: total }))}</span><span>${n > 1 ? `<button class="lk" data-act="pg" data-id="-1" ${S.pg < 2 ? 'disabled' : ''}>${e(T('common.prev'))}</button><span class="mn">${S.pg} / ${n}</span><button class="lk" data-act="pg" data-id="1" ${S.pg >= n ? 'disabled' : ''}>${e(T('common.next'))}</button>` : ''}</span></div>`;
+  $('.tw', box).scrollTop = top;
+}
+function drawDetail() {
+  const d = $('#det'); if (!d) return; const r = PAGES[S.page].detail?.() && D.residents.find((x) => x.id === S.sel); d.hidden = !r; if (!r) return;
+  const g = guests(r), vs = openV().filter((v) => v.host_id === r.id);
+  d.innerHTML = `<div class="hd">${av(r, 'av big')}${ibtn('detx', 0, 'x', t('common.close'))}</div><h2>${e(r.name)}</h2><dl><dt>${e(t('col.room'))}</dt><dd>${e(r.room)}</dd><dt>${e(t('field.card_code'))}</dt><dd class="mn">${e(cardOf(r.card_id)?.code ?? t('resident.card_none'))}</dd></dl>
+    <div><b>${e(t('host.open', g))}</b></div>${vs.map((v) => `<div class="${overdue(v) ? 'tag e' : ''}">${e(v.code)} · ${e(v.name)}</div>`).join('')}
+    ${banned(r) ? `<div class="warn">${e(t('ban.bar', { date: r.ban_until, reason: r.ban_note }))}</div>` : ''}<p><button class="b d" data-act="ban" data-id="${r.id}">${e(t('resident.ban_button'))}</button></p>`;
+}
+function drawLive() {
+  if ($('#inF')) { $('#inF').textContent = D.inside.f; $('#inL').textContent = D.inside.l; }
+  const d = $('#dock'); if (d) { const l = D.events[0], top = $('.tw', d)?.scrollTop ?? 0;
+    d.innerHTML = `<button data-act="dock" aria-expanded="${S.dock}" >${ic('live')}<span>${e(t('events.title'))}</span><span class="l">${!S.dock && l ? e([l.time.slice(11), t('reader.' + l.reader), evText(l.code), l.known ? l.name : t('events.unknown')].join(' · ')) : ''}</span>${ic('chev', 'chev')}</button>${S.dock ? `<div class="tw">${tableHtml(evCols(), D.events, evRed)}</div>` : ''}`;
+    if (S.dock) { $('.tw', d).scrollTop = top; $('.chev', d).style.transform = 'rotate(180deg)'; } }
+  if (S.page === 'live' && S.role === 'PORTA') drawTable();
+}
+const refresh = () => { if (!S.role) return; syncNights(); const P = PAGES[S.page]; if (P.custom) { render(); return; } drawNav(); drawBars(); drawTable(); drawDetail(); };
+function go(p, keep) { if (!ROLES[S.role]?.includes(p)) p = ROLES[S.role][0]; S.page = p; if (!keep) { S.f = {}; S.sel = null; } S.pg = 1; S.sort = PAGES[p].sort ? [...PAGES[p].sort] : null; render(); }
+function login(role) { S.role = role; S.user = role ? D.users.find((u) => u.role === role && u.active) : null; S.loginMsg = ''; if (role) go(ROLES[role][0]); else render(); }
+function toast(msg, bad) { const d = document.createElement('div'); d.textContent = msg; if (bad) d.className = 'bad'; $('#toast').append(d); setTimeout(() => d.remove(), bad ? 6000 : 3000); }
+
+/* =====================================================================
+   5. PÁRBESZÉDABLAKOK
+   ===================================================================== */
+const fl = (id, label, inner, x = '') => `<div class="fl" ${x}><label for="${id}">${e(label)}</label>${inner}</div>`;
+const inp = (id, v = '', type = 'text', x = '') => `<input type="${type}" id="${id}" value="${e(v)}" ${x}>`;
+const opts = (list, sel) => list.map(([v, l]) => `<option value="${e(v)}" ${String(sel) === String(v) ? 'selected' : ''}>${e(l)}</option>`).join('');
+function dlg({ title, body, ok = t('common.save'), okc = 'p', wide, save, close, cancel = t('common.cancel') }) {
+  const d = document.createElement('dialog'); if (wide) d.className = 'wide'; d.setAttribute('aria-label', title);
+  d.innerHTML = `<form novalidate><header><h2>${e(title)}</h2></header><div class="db">${body}</div><footer><span class="er" role="alert"></span><button type="button" class="b" data-x>${e(cancel)}</button><button class="b ${okc}" data-ok>${e(ok)}</button></footer></form>`;
+  document.body.append(d); d.err = (m) => { $('.er', d).textContent = m || ''; }; d.inv = (k) => d.err(t('error.invalid', { detail: t(k) }));
+  $('[data-x]', d).onclick = () => d.close(); d.onclose = () => { close?.(); d.remove(); };
+  $('form', d).onsubmit = (ev) => { ev.preventDefault(); d.err(''); if (save(d) !== false) d.close(); };
+  d.showModal(); return d;
+}
+const confirmD = (title, text, ok, okc, fn) => dlg({ title, body: `<div>${e(text)}</div>`, ok, okc, save: fn });
+function seg(el, list, v, fn) { el.className = 'seg'; const p = () => { el.innerHTML = list.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === v}">${e(l)}</button>`).join(''); }; p(); el.onclick = (ev) => { const b = ev.target.closest('button'); if (b) { v = b.dataset.k; p(); $(`[data-k="${v}"]`, el).focus(); fn(v); } }; return (x) => { v = x; p(); fn(v); }; }
+function combo(el, id, items, label, html, find, val, fn) {   // kereshető legördülő
+  el.className = 'cb'; el.innerHTML = `<input type="text" id="${id}" role="combobox" aria-expanded="false" aria-controls="${id}-l" autocomplete="off"><ul id="${id}-l" role="listbox" hidden></ul>`;
+  const i = $('input', el), u = $('ul', el); let cur = val, show = [], k = 0; i.value = cur ? label(cur) : '';
+  const paint = () => { u.innerHTML = show.length ? show.map((x, n) => `<li role="option" data-n="${n}" aria-selected="${n === k}">${html(x)}</li>`).join('') : `<li>${e(t('ui.nomatch'))}</li>`; };
+  const open = (all) => { const q = all ? '' : norm(i.value); show = items.filter((x) => norm(find(x)).includes(q)).slice(0, 80); k = 0; u.hidden = false; i.setAttribute('aria-expanded', true); paint(); };
+  const shut = () => { u.hidden = true; i.setAttribute('aria-expanded', false); i.value = cur ? label(cur) : ''; }, pick = (x) => { cur = x; shut(); fn(x); };
+  i.onfocus = () => i.select(); i.onclick = () => open(true); i.oninput = () => open(); i.onblur = shut; u.onmousedown = (ev) => { ev.preventDefault(); const n = ev.target.closest('li')?.dataset.n; if (n) pick(show[n]); };
+  i.onkeydown = (ev) => { if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); if (u.hidden) open(true); else { k = Math.max(0, Math.min(show.length - 1, k + (ev.key === 'ArrowDown' ? 1 : -1))); paint(); $('[aria-selected=true]', u)?.scrollIntoView({ block: 'nearest' }); } } else if (ev.key === 'Enter' && !u.hidden) { ev.preventDefault(); if (show[k]) pick(show[k]); } else if (ev.key === 'Escape' && !u.hidden) { ev.preventDefault(); ev.stopPropagation(); shut(); } };
+  return pick;
+}
+const iso = (s) => s.replace(' ', 'T'), plusDay = (s) => { const d = new Date(iso(s)); d.setDate(d.getDate() + 1); return dts(d); };
+
+function checkinDialog(pre = {}) {
+  let cat = 'VISITOR', type = 'DAY', host = null, touched = false; const arr = now();
+  const d = dlg({ title: t('visit.checkin'), body: `<div class="fl"><div id="c-cat"></div></div><div class="r2">${fl('c-card', t('visit.card'), `<select id="c-card"></select>`)}${fl('c-name', t('col.name'), inp('c-name', pre.name, 'text', 'maxlength="60"'))}</div>
+    <div id="c-vis">${fl('c-host', t('visit.host_search'), '<div id="c-hostb"></div><div class="warn" id="c-ban" hidden></div><div class="warn" id="c-lim" hidden></div>')}<div class="fl"><div class="lb">${e(t('visit.type'))}</div><div id="c-type"></div><small id="c-nt" hidden>${e(t('night.form'))}</small></div></div>
+    <div class="r2">${fl('c-arr', t('visit.arrival'), inp('c-arr', iso(arr), 'datetime-local'))}<div class="fl"><label class="ck2" for="c-val"><input type="checkbox" id="c-val" checked>${e(t('visit.validity'))}</label>${inp('c-dep', iso(plusDay(arr)), 'datetime-local', `aria-label="${e(t('visit.departure'))}"`)}</div></div>${fl('c-note', t('col.note'), inp('c-note', '', 'text', 'maxlength="200"'))}`,
+    save(d) {
+      const g = (i) => $('#c-' + i, d), cid = +g('card').value; if (!cid) return d.inv('visit.card'), false; if (!g('name').value.trim()) return d.inv('col.name'), false;
+      if (cat === 'VISITOR' && !host) return d.inv('visit.host'), false; if (cat === 'VISITOR' && banned(host)) return d.err(t('ban.locked')), false; if (!g('arr').value) return d.inv('visit.arrival'), false;
+      if (g('val').checked && (!g('dep').value || g('dep').value <= g('arr').value)) return d.inv('visit.departure'), false;
+      const add = (nm, by) => { const c = cardOf(cid), v = { id: Math.max(...D.visits.map((x) => x.id)) + 1, card_id: cid, code: c.code, name: nm, category: cat, host_id: host?.id ?? null, host_name: host?.name ?? '', host_room: host?.room ?? '', type: cat === 'VISITOR' ? type : '', arrival: g('arr').value.replace('T', ' '), departure: g('val').checked ? g('dep').value.replace('T', ' ') : '', note: g('note').value.trim(), in_by: by, out_at: '', out_by: '' }; if (cat === 'WORKER') v.host_id = null, v.host_name = v.host_room = ''; D.visits.push(v); return v; };
+      if (S.taken) { S.taken = false; const h = host; host = D.residents[100]; add('Másik Vendég', 'Porta'); host = h; fill(); refresh(); d.err(t('error.card_taken')); return false; }
+      const v = add(g('name').value.trim(), S.user.name); audit('VISIT_CHECKIN', { code: v.code, number: cardOf(cid).number, person: v.name, details: v.category + (v.host_name ? ', host ' + v.host_name : '') });
+      if (host && cat === 'VISITOR') host.v30++; refresh(); toast(t('ui.checkin_ok', v)); } });
+  const fill = () => { $('#c-card', d).innerHTML = opts(freeCards().map((c) => [c.id, c.code])); }; fill();
+  const lock = () => { $('[data-ok]', d).disabled = cat === 'VISITOR' && !!host && !!banned(host); };
+  const warn = () => { lock(); const b = $('#c-ban', d), l = $('#c-lim', d); b.hidden = !(host && banned(host)); if (!b.hidden) b.textContent = t('ban.bar', { date: host.ban_until, reason: host.ban_note }) + ' – ' + t('ban.locked'); const g = host && guests(host); l.hidden = !(g && (type === 'NIGHT' ? g.night >= 1 : g.day >= 3)); l.textContent = t('limit.bar', { day: 3, night: 1 }); };
+  const setCat = seg($('#c-cat', d), ['VISITOR', 'WORKER'].map((k) => [k, t('visit.category.' + k)]), cat, (v) => { cat = v; $('#c-vis', d).hidden = v === 'WORKER'; lock(); });
+  const setType = seg($('#c-type', d), ['DAY', 'NIGHT'].map((k) => [k, t('visit.type.' + k)]), type, (v) => { if (v === 'DAY' && late()) return setType('NIGHT'); type = v; warn(); });
+  const late = () => isNight($('#c-arr', d).value.slice(11) || '12:00'), night = () => { $('#c-nt', d).hidden = !late(); if (late()) setType('NIGHT'); };
+  const pick = combo($('#c-hostb', d), 'c-host', [...D.residents].sort((a, b) => a.name.localeCompare(b.name, 'hu')), (r) => r.name + ' · ' + r.room, (r) => { const g = guests(r); return `<b>${e(r.name)}</b> · ${e(r.room)} <span class="mu">${e(t('host.visits', { n: r.v30 }))} · ${e(t('host.open', g))}</span>${banned(r) ? ` <span class="tag e">${e(t('ban.badge', { date: r.ban_until }))}</span>` : ''}`; }, (r) => r.name + ' ' + r.room, null, (r) => { host = r; warn(); });
+  $('#c-arr', d).oninput = (ev) => { night(); if (!touched && ev.target.value) $('#c-dep', d).value = iso(plusDay(ev.target.value)); }; $('#c-dep', d).oninput = () => { touched = true; }; $('#c-val', d).onchange = (ev) => { $('#c-dep', d).disabled = !ev.target.checked; };
+  if (pre.cat) setCat(pre.cat); if (pre.type) setType(pre.type); if (pre.host) pick(pre.host); night(); $('#c-name', d).focus(); return d;
+}
+function checkoutDialog(v) { confirmD(t('visit.checkout'), t('visit.confirm_checkout', v), t('visit.checkout'), 'p', (d) => { if (v.out_at) return d.err(t('error.visit_closed')), false; v.out_at = now(); v.out_by = S.user.name; audit('VISIT_CHECKOUT', { code: v.code, person: v.name }); refresh(); toast(t('ui.checkout_ok', v)); }); }
+function banDialog(r) { dlg({ title: t('ban.title', r), body: fl('b-u', t('ban.until'), inp('b-u', inMonth(), 'date', `min="${today()}"`)) + fl('b-r', t('ban.reason'), '<textarea id="b-r" rows="3" maxlength="200"></textarea>') + `<div class="hint">${e(t('ban.hint'))}</div>`, save(d) { const u = $('#b-u', d).value, n = $('#b-r', d).value.trim(); if (!u || u < today()) return d.inv('ban.until'), false; if (!n) return d.inv('ban.reason'), false; r.ban_until = u; r.ban_note = n; audit('BAN_SET', { person: r.name, details: 'until ' + u }); refresh(); toast(t('common.saved')); } }); }
+
+/* ---- vendégfogadások összesítése: Név, Darabszám (ADMIN) ---- */
+const NIGHT_FEE = 1500;   // Ft / éjszaka; az Összeg csak a letöltött fájlban szerepel
+function reportRows(from, to) {
+  syncNights(); const m = new Map();
+  D.visits.forEach((v) => { const d = v.arrival.slice(0, 10); if (v.category !== 'VISITOR' || d < from || d > to) return; const o = m.get(v.host_id) ?? { name: v.host_name, room: v.host_room, n: 0, nights: 0 }; o.n++; o.nights += nightsOf(v); m.set(v.host_id, o); });
+  const l = [...m.values()], same = (x) => l.filter((y) => y.name === x.name).length > 1;   // azonos nevűeknél a szoba különböztet meg
+  return l.map((x) => ({ name: same(x) ? `${x.name} (${x.room})` : x.name, n: x.n, sum: x.nights * NIGHT_FEE })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'hu'));
+}
+function reportDialog(from = today().slice(0, 8) + '01', to = today()) {
+  let rows = [];
+  const d = dlg({ title: t('rep.btn'), ok: t('rep.save'), body: `<div class="r2">${fl('rp-f', t('visit.date_from'), inp('rp-f', from, 'date'))}${fl('rp-t', t('visit.date_to'), inp('rp-t', to, 'date'))}</div>
+    <div class="chips fl"><button type="button" id="rp-m">${e(t('rep.month'))}</button><button type="button" id="rp-p">${e(t('rep.prev'))}</button></div><div class="list"><div class="tw" style="max-height:240px" id="rp-l"></div></div>`,
+    save() {
+      if (!rows.length) return false;
+      const q = (s) => '"' + String(s).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';   // idézőjel és képletvédelem az Excelhez
+      const csv = '\ufeff' + [[t('col.name'), t('rep.count'), t('rep.amount')], ...rows.map((r) => [r.name, r.n, r.sum])].map((r) => r.map((x) => typeof x === 'number' ? x : q(x)).join(';')).join('\r\n') + '\r\n';
+      const a = document.createElement('a'), u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.href = u; a.download = `vendegfogadasok_${$('#rp-f', d).value}_${$('#rp-t', d).value}.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+    } });
+  const F = $('#rp-f', d), T = $('#rp-t', d), paint = () => {
+    F.max = T.value; T.min = F.value; const bad = !F.value || !T.value || F.value > T.value; rows = bad ? [] : reportRows(F.value, T.value); d.err(bad ? t('error.invalid', { detail: t(F.value && !T.value || F.value && T.value ? 'visit.date_to' : 'visit.date_from') }) : '');
+    $('#rp-l', d).innerHTML = rows.length ? tableHtml([{ l: t('col.name'), h: (r) => e(r.name), c: 'nm' }, { l: t('rep.count'), h: (r) => r.n, c: 'r mn' }], rows) : `<div class="empty">${e(t('rep.none'))}</div>`;
+    $('[data-ok]', d).disabled = !rows.length; };
+  F.oninput = T.oninput = paint; const set = (a, b) => { F.value = a; T.value = b; paint(); };
+  $('#rp-m', d).onclick = () => set(today().slice(0, 8) + '01', today()); $('#rp-p', d).onclick = () => { const n = nd(); set(ds(new Date(n.getFullYear(), n.getMonth() - 1, 1)), ds(new Date(n.getFullYear(), n.getMonth(), 0))); };
+  paint(); return d;
+}
+
+const setPending = () => D.controllers.forEach((c) => { c.pending = true; });
+function cardDialog(c, auto) {
+  let timer = null, reading = false;
+  const d = dlg({ title: t(c ? 'card.edit' : 'card.new'), body: `${fl('k-code', t('field.card_code'), inp('k-code', c?.code, 'text', 'maxlength="4" inputmode="numeric"'))}${fl('k-num', t('field.rfid'), inp('k-num', c?.number, 'number', 'min="1" max="16777215"'))}
+    <div class="fl"><label for="k-rd">${e(t('card.read_choose'))}</label><div style="display:flex;gap:8px"><select id="k-rd">${opts([5, 1, 2, 3, 4].map((i) => [i, t('reader.' + i)]), 5)}</select><button type="button" class="b" id="k-go" style="min-width:150px"></button></div><small id="k-st" role="status"></small></div>
+    <div class="r2">${fl('k-type', t('field.type'), `<select id="k-type">${opts(['PERMANENT', 'TEMPORARY'].map((x) => [x, t('card.type.' + x)]), c?.type)}</select>`)}${fl('k-acc', t('field.access'), `<select id="k-acc">${opts(['ALL', 'F_ONLY', 'L_ONLY', 'NONE'].map((x) => [x, t('card.access.' + x)]), c?.access)}</select>`)}</div>`,
+    close: () => clearTimeout(timer),
+    save(d) { const code = $('#k-code', d).value.trim(), n = +$('#k-num', d).value, type = $('#k-type', d).value, access = $('#k-acc', d).value;
+      if (!/^\d{1,4}$/.test(code)) return d.inv('field.card_code'), false; if (!Number.isInteger(n) || n < 1 || n > 16777215) return d.inv('field.rfid'), false; const cc = code.padStart(4, '0');
+      if (D.cards.some((x) => x !== c && x.code === cc)) return d.err(t('error.code_exists')), false; if (D.cards.some((x) => x !== c && x.number === n)) return d.err(t('error.card_exists')), false;
+      if (c && c.type !== type && holder(c)) return d.err(t('error.card_in_use', { detail: holder(c).name })), false;
+      if (!c || c.number !== n || c.type !== type || c.access !== access) setPending();
+      if (c) Object.assign(c, { code: cc, number: n, type, access }); else D.cards.push({ id: Math.max(...D.cards.map((x) => x.id)) + 1, code: cc, number: n, type, access }); audit(c ? 'CARD_EDIT' : 'CARD_ADD', { code: cc, number: n }); refresh(); toast(t('common.saved')); } });
+  const g = $('#k-go', d), rd = $('#k-rd', d), st = $('#k-st', d), paint = () => { g.textContent = reading ? t('common.cancel') : !c ? t('card.register') : t('card.read_at', { reader: '' }).replace(/:\s*$/, ''); st.textContent = reading ? t('ui.hold') : ''; rd.disabled = reading; }; paint();
+  const stop = () => { clearTimeout(timer); reading = false; paint(); };
+  g.onclick = () => { d.err(''); if (reading) return stop(); const ctl = D.controllers[READER_CTRL[rd.value] - 1]; if (!ctl.enabled) return d.err(t('error.controller_disabled')); if (S.com1) return d.err(t('error.hw_port')); reading = true; paint(); const res = S.read; S.read = 'ok';
+    timer = setTimeout(() => { stop(); if (res === 'timeout') d.err(t('error.enroll_timeout')); else if (res === 'exists') d.err(t('enroll.card_exists', { code: '0042' })); else $('#k-num', d).value = 1e6 + Math.floor(Math.random() * 9e6); }, 2200); };
+  if (auto) { S.read = auto; $('#k-code', d).value = '0201'; g.click(); } return d;
+}
+function delDialog(text, check, fn) { return confirmD(t('common.delete'), text, t('common.delete'), 'dp', (d) => { const m = check?.(); if (m) return d.err(m), false; fn(); refresh(); }); }
+const cardDel = (c) => delDialog(t('card.confirm_delete', c), () => holder(c) && t('error.card_in_use', { detail: holder(c).name }), () => { D.cards.splice(D.cards.indexOf(c), 1); setPending(); audit('CARD_DELETE', { code: c.code, number: c.number }); });
+const resDel = (r) => delDialog(t('resident.confirm_delete', r), null, () => { D.residents.splice(D.residents.indexOf(r), 1); audit('RESIDENT_DELETE', { person: r.name }); });
+function resDialog(r) {
+  let room = r?.room ?? null, photo = r?.photo ?? ''; const none = { id: null, code: t('resident.card_none') }, used = new Set(D.residents.map((x) => x.card_id)); const cs = [none, ...D.cards.filter((c) => c.type === 'PERMANENT' && (!used.has(c.id) || c.id === r?.card_id))]; let card = cs.find((c) => c.id === (r?.card_id ?? null));
+  const d = dlg({ title: t(r ? 'resident.edit' : 'resident.new'), wide: true, body: `<div class="pe"><div><div id="r-ph"></div><button type="button" class="b" id="r-ch">${e(t('resident.photo_choose'))}</button><button type="button" class="b" id="r-rm">${e(t('resident.photo_remove'))}</button><input type="file" accept="image/*" id="r-f" hidden></div>
+    <div>${fl('r-name', t('field.name'), inp('r-name', r?.name, 'text', 'maxlength="60"'))}${fl('r-room', t('field.room'), '<div id="r-roomb"></div>')}${fl('r-card', t('resident.card'), '<div id="r-cardb"></div>')}${fl('r-note', t('field.note'), `<textarea id="r-note" rows="2" maxlength="200">${e(r?.note)}</textarea>`)}</div></div>`,
+    save(d) { const name = $('#r-name', d).value.trim(); if (!name) return d.inv('field.name'), false; if (!room) return d.inv('field.room'), false; const o = { name, room, card_id: card?.id ?? null, note: $('#r-note', d).value.trim(), photo }; if (r) Object.assign(r, o); else D.residents.push({ id: Math.max(...D.residents.map((x) => x.id)) + 1, v30: 0, ban_until: '', ban_note: '', ...o }); audit(r ? 'RESIDENT_EDIT' : 'RESIDENT_ADD', { person: name }); refresh(); toast(t('common.saved')); } });
+  const pp = () => { $('#r-ph', d).innerHTML = av({ name: $('#r-name', d).value || '?', photo }, 'av big'); $('#r-rm', d).disabled = !photo; }; pp();
+  $('#r-ch', d).onclick = () => $('#r-f', d).click(); $('#r-rm', d).onclick = () => { photo = ''; pp(); }; $('#r-f', d).onchange = (ev) => { const f = ev.target.files[0]; if (!f) return; if (!f.type.startsWith('image/')) return d.err(t('error.photo_invalid')); photo = URL.createObjectURL(f); pp(); };
+  combo($('#r-roomb', d), 'r-room', ROOMS, (x) => x, e, (x) => x, room, (x) => { room = x; }); combo($('#r-cardb', d), 'r-card', cs, (c) => c.code, (c) => e(c.code), (c) => c.code, card, (c) => { card = c; }); return d;
+}
+const lastAdmin = (u) => u.role === 'ADMIN' && u.active && D.users.filter((x) => x.role === 'ADMIN' && x.active).length === 1;
+function userDialog(u) { return dlg({ title: t(u ? 'users.edit' : 'users.new'), body: fl('u-u', t('field.username'), inp('u-u', u?.username, 'text', (u ? 'readonly ' : '') + 'maxlength="40" autocomplete="off"')) + fl('u-n', t('field.name'), inp('u-n', u?.name, 'text', 'maxlength="60"')) + fl('u-r', t('field.role'), `<select id="u-r">${opts([['PORTA', 'PORTA'], ['ADMIN', 'ADMIN']], u?.role)}</select>`) + (u ? `<div class="fl"><label class="ck2" for="u-a"><input type="checkbox" id="u-a" ${u.active ? 'checked' : ''}>${e(t('field.active'))}</label></div>` : fl('u-p', t('users.initial_password'), inp('u-p', '', 'password', 'autocomplete="new-password"'))),
+  save(d) { const un = $('#u-u', d).value.trim(), n = $('#u-n', d).value.trim(), role = $('#u-r', d).value; if (!un) return d.inv('field.username'), false; if (!n) return d.inv('field.name'), false;
+    if (u) { const a = $('#u-a', d).checked; if (lastAdmin(u) && (role !== 'ADMIN' || !a)) return d.err(t('error.last_admin')), false; Object.assign(u, { name: n, role, active: a }); } else { if ($('#u-p', d).value.length < 8) return d.err(t('error.password_short')), false; if (D.users.some((x) => norm(x.username) === norm(un))) return d.err(t('error.username_exists')), false; D.users.push({ id: D.users.length + 1, username: un, name: n, role, lang: 'en', active: true }); }
+    audit(u ? 'USER_EDIT' : 'USER_ADD', { details: un }); refresh(); toast(t('common.saved')); } }); }
+const pwDialog = (u) => dlg({ title: t('users.password_title', { name: u.username }), body: fl('p-n', t('users.new_password'), inp('p-n', '', 'password', 'autocomplete="new-password"')), save(d) { if ($('#p-n', d).value.length < 8) return d.err(t('error.password_short')), false; audit('PASSWORD_SET', { details: u.username }); toast(t('common.saved')); } });
+function impDialog(res) { const k = S.page === 'cards', d = dlg({ title: t('common.import') + ' – ' + t('nav.' + S.page), ok: t('common.start'), body: fl('i-f', t('ui.impfile'), '<input type="file" id="i-f" accept=".xlsx">') + `<div class="hint">${e(t('ui.impcols', { c: k ? 'code, rfid, type, access' : 'name, room, card_code' }))}<br>${e(t('ui.impall'))}</div><div class="demo">${e(t('ui.demoimp'))}</div>`,
+  save(d) { if (!res && !$('#i-f', d).files.length) return d.inv('ui.impfile'), false; if (res === 'err') return d.err(t('import.row', { n: 14 }) + ': ' + t(k ? 'error.card_exists' : 'error.import_room')), false; if (k) setPending(); audit(k ? 'IMPORT_CARDS' : 'IMPORT_RESIDENTS', { details: '24 rows' }); refresh(); toast(t('import.done', { n: 24 })); } }); return d; }
+
+/* ---- küldés a vezérlőkre: sorban, egymás után ---- */
+let jobs = {}, jobTimer = null;
+function sendDialog(auto) {
+  const list = D.controllers.filter((c) => c.enabled); if (!jobTimer) jobs = {}; let started = !!jobTimer;
+  const d = dlg({ title: t('controllers.send'), ok: t('common.start'), body: `<p style="margin-top:0">${e(t('controllers.send_warning'))}</p>${list.map((c) => `<div class="dl"><label class="ck2"><input type="checkbox" value="${c.id}" ${c.pending ? 'checked' : ''}>${e(cName(c.id))}</label><span id="j${c.id}"></span></div><div class="pr" id="b${c.id}"><div></div></div>`).join('')}`,
+    save(d) { const ids = $$('input:checked', d).map((x) => +x.value); if (!ids.length || jobTimer) return false; started = true; ids.forEach((i) => { jobs[i] = { p: 0 }; }); audit('DOWNLOAD_START', { details: ids.map((i) => tEn('controller.' + i)).join(', ') }); $('[data-x]', d).textContent = t('common.close'); runJobs(ids); paint(); return false; }, close: () => { onJob = null; } });
+  const paint = () => { list.forEach((c) => { const j = jobs[c.id], s = $('#j' + c.id, d); if (!j) return; $('#b' + c.id + ' div', d).style.width = (j.err ? 100 : j.p) + '%'; $('#b' + c.id, d).classList.toggle('er', !!j.err); s.className = j.err ? 'bad' : j.done ? 'ok' : ''; s.textContent = j.err ? t(j.err) : j.done ? t('download.done') : t('download.percent', { percent: j.p }); }); const any = $$('input:checked', d).length; $('[data-ok]', d).disabled = started || !any; $$('input', d).forEach((x) => { x.disabled = started; }); };
+  onJob = paint; d.addEventListener('change', paint); paint(); if (auto) $('[data-ok]', d).click(); return d;
+}
+let onJob = null;
+function runJobs(ids) { let k = 0; jobTimer = setInterval(() => { const i = ids[k], j = jobs[i], c = D.controllers[i - 1]; if (cState(c) === 'offline' || S.failSend === i && j.p >= 45) { j.err = S.com1 ? 'error.hw_port' : 'error.hw_timeout'; S.failSend = 0; audit('DOWNLOAD_FAILED', { place: tEn('controller.' + i), ok: false, details: j.err }); k++; } else if ((j.p += 5) >= 100) { j.done = true; c.pending = false; audit('DOWNLOAD_DONE', { place: tEn('controller.' + i) }); k++; }
+  if (k >= ids.length) { clearInterval(jobTimer); jobTimer = null; } onJob?.(); if (S.role) { drawNav(); drawBars(); if (S.page === 'controllers') drawTable(); } }, 110); }
+
+/* =====================================================================
+   6. ESEMÉNYKEZELÉS
+   ===================================================================== */
+const hw = (i, fn) => { if (S.com1 || !D.controllers[i - 1].online) return toast(t(S.com1 ? 'error.hw_port' : 'error.hw_timeout'), true); fn(); };
+const by = (list, id) => D[list].find((x) => x.id === +id);
+const ACT = {
+  go: (id) => go(id), theme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; store.set('theme', S.theme); render(); }, lang() { S.lang = S.lang === 'hu' ? 'en' : 'hu'; store.set('lang', S.lang); render(); },
+  rail() { S.rail = !(S.rail ?? innerWidth < 860); render(); }, logout: () => login(null), dock() { S.dock = !S.dock; store.set('dock', S.dock ? 1 : 0); drawLive(); }, clear() { S.f = {}; render(); }, refresh: () => drawTable(), pg(d) { S.pg += +d; drawTable(); $('#list .tw').scrollTop = 0; },
+  gopen: (i) => hw(i, () => { audit('GATE_OPEN', { place: tEn('controller.' + i) }); toast(t('ui.sent', { name: cName(i) + ' – ' + t('control.open_once') })); }),
+  hold: (i) => hw(i, () => { D.doors.hold[i] = !D.doors.hold[i]; audit(D.doors.hold[i] ? 'GATE_HOLD_ON' : 'GATE_HOLD_OFF', { place: tEn('controller.' + i) }); render(); }),
+  rdis: (r) => hw(READER_CTRL[r], () => { D.doors.dis[r] = !D.doors.dis[r]; audit(D.doors.dis[r] ? 'READER_DISABLE' : 'READER_ENABLE', { place: tEn('reader.' + r) }); render(); }),
+  checkin: () => checkinDialog(), checkout: (id) => checkoutDialog(by('visits', id)), ban: (id) => banDialog(by('residents', id)), detx() { S.sel = null; drawTable(); drawDetail(); },
+  cardnew: () => cardDialog(null), cardedit: (id) => cardDialog(by('cards', id)), carddel: (id) => cardDel(by('cards', id)), holder(id) { go('residents'); const r = by('residents', id); S.f.q = r.name; render(); },
+  resnew: () => resDialog(null), resedit: (id) => resDialog(by('residents', id)), resdel: (id) => resDel(by('residents', id)), imp: () => impDialog(),
+  report: () => reportDialog(),
+  usernew: () => userDialog(null), useredit: (id) => userDialog(by('users', id)), userpw: (id) => pwDialog(by('users', id)),
+  send: () => sendDialog(), sync() { audit('CLOCK_SYNC'); toast(t('ui.sent', { name: t('controllers.sync') })); },
+  ctrl(id) { const c = by('controllers', id), f = () => { c.enabled = !c.enabled; if (c.enabled) c.pending = true; audit(c.enabled ? 'CONTROLLER_ENABLE' : 'CONTROLLER_DISABLE', { place: tEn('controller.' + id) }); refresh(); }; if (c.enabled) confirmD(t('nav.controllers'), t('controllers.confirm_off', { name: cName(id) }), t('common.yes'), 'dp', f); else f(); },
+  backup() { D.backups.unshift({ name: 'jantar-' + now().replace(/[- :]/g, '').replace(/(\d{8})/, '$1-') + '.db', size: 6.5, time: now() }); audit('BACKUP_DONE', { details: D.backups[0].name }); render(); toast(t('download.done')); },
+  role: (r) => login(r || null), scn() { $('#scn').hidden = !$('#scn').hidden; drawScn(); }, reset() { reset(); login('PORTA'); }, run(i) { $('#scn').hidden = true; $$('dialog').forEach((d) => d.close()); $('#toast').replaceChildren(); reset(); SCN[i][3](); },
+};
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-act]'); if (b && !b.disabled) return ACT[b.dataset.act](b.dataset.id);
+  const c = ev.target.closest('[data-chip]'); if (c) { S.f.chip = c.dataset.chip; S.pg = 1; drawTable(); $(`[data-chip="${S.f.chip}"]`)?.focus(); return; }
+  const s = ev.target.closest('[data-sort]'); if (s) { const i = +s.dataset.sort; S.sort = S.sort && S.sort[0] === i ? [i, -S.sort[1]] : [i, 1]; drawTable(); $(`[data-sort="${i}"]`)?.focus(); return; }
+  const r = ev.target.closest('[data-row]'); if (r) PAGES[S.page].click(PAGES[S.page].rows().find((x) => x.id === +r.dataset.row));
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.matches?.('[data-row]')) ev.target.click(); if (ev.key === 'Escape' && !$('dialog')) $('#scn').hidden = true; });
+document.addEventListener('input', (ev) => { const f = ev.target.dataset?.f; if (f) { S.f[f] = ev.target.value; S.pg = 1; drawTable(); } });
+document.addEventListener('submit', (ev) => {
+  if (ev.target.id === 'lgf') { ev.preventDefault(); const u = $('#lu').value.trim().toLowerCase(), m = (k) => { $('#lerr').textContent = t(k); $('#lerr').hidden = false; }; if (S.net) return m('error.network'); const r = { porta: 'PORTA', admin: 'ADMIN' }[u]; if (!r || $('#lp').value !== u) { audit('LOGIN_FAILED', { ok: false, details: u }); return m('error.login_failed'); } login(r); audit('LOGIN'); }
+  if (ev.target.id === 'setf') { ev.preventDefault(); const v = (k) => $('#s-' + k).value.trim(), bad = !/^([01]\d|2[0-3]):[0-5]\d$/.test(v('backup_time')) ? 'backup_time' : !/^\d+$/.test(v('log_keep_days')) || +v('log_keep_days') < 7 || +v('log_keep_days') > 365 ? 'log_keep_days' : ''; if (bad) { $('#seterr').textContent = t('error.setting_invalid', { detail: t('setting.' + bad) }); return; } ['backup_time', 'log_level', 'log_keep_days'].forEach((k) => { D.settings[k] = v(k); }); audit('SETTINGS_CHANGE'); render(); toast(t('common.saved')); }
+});
+let wasNarrow = innerWidth < 860;
+addEventListener('resize', () => { const n = innerWidth < 860; if (n !== wasNarrow) { wasNarrow = n; S.rail = undefined; if (S.role) $('#app').className = n ? 'rail' : ''; } });
+
+/* =====================================================================
+   7. SZCENÁRIÓK (csak az előnézethez)
+   ===================================================================== */
+const P_ = (p, fn) => () => { login('PORTA'); go(p); fn?.(); }, A_ = (p, fn) => () => { login('ADMIN'); go(p); fn?.(); };
+const lerr = (m) => () => { login(null); S.loginMsg = m; render(); };
+const SCN = [
+  ['login', 'Belépés', 'Log in', () => login(null)],
+  ['login', 'Hibás felhasználónév vagy jelszó', 'Wrong username or password', lerr('error.login_failed')],
+  ['login', 'A szerver nem érhető el', 'Server not reachable', () => { S.net = true; lerr('error.network')(); }],
+  ['login', 'Lejárt ADMIN munkamenet (12 óra)', 'Expired ADMIN session (12 hours)', lerr('ui.session')],
+  ['PORTA', 'Normál nap: vendéglista', 'Normal day: visitor list', P_('visitors')],
+  ['PORTA', 'Csak a lejárt vendégkártyák', 'Overdue guest cards only', P_('visitors', () => { S.f.chip = 'overdue'; drawTable(); })],
+  ['PORTA', 'Nincs bent vendég (üres lista)', 'No visitors inside (empty list)', () => { D.visits.forEach((v) => { v.out_at ||= now(); }); P_('visitors')(); }],
+  ['PORTA', 'Új belépés: vendég', 'Check-in: visitor', P_('visitors', () => checkinDialog({ name: 'Minta Márton', host: D.residents[20] }))],
+  ['PORTA', 'Új belépés: dolgozó', 'Check-in: worker', P_('visitors', () => checkinDialog({ name: 'Szerelő Sándor', cat: 'WORKER' }))],
+  ['PORTA', 'Belépés tiltott lakóhoz: mentés zárolva', 'Check-in to a banned resident: Save locked', P_('visitors', () => checkinDialog({ name: 'Minta Márton', host: D.residents[3] }))],
+  ['PORTA', 'Belépés: vendéglimit elérve', 'Check-in: guest limit reached', P_('visitors', () => checkinDialog({ name: 'Minta Márton', host: D.residents[6] }))],
+  ['PORTA', '23:00: a nappali vendég éjszakaivá válik (3 mp múlva)', '23:00: a DAY visitor becomes NIGHT (in 3 s)', () => { setTime(22, 58); seed(); D.visits.filter((v) => !v.out_at && v.type === 'DAY' && v.arrival.startsWith(today())).slice(2).forEach((v) => { v.out_at = now(); v.out_by = 'Porta'; }); syncNights(); P_('visitors')(); jump = setTimeout(() => { setTime(23, 1); tick(); }, 3000); }],
+  ['PORTA', 'Új belépés 23:30-kor: csak éjszakai', 'Check-in at 23:30: NIGHT only', () => { setTime(23, 30); seed(); syncNights(); P_('visitors', () => checkinDialog({ name: 'Minta Márton', host: D.residents[20] }))(); }],
+  ['PORTA', 'Belépés: a kártyát közben kiadták', 'Check-in: card taken meanwhile', P_('visitors', () => { S.taken = true; const d = checkinDialog({ name: 'Minta Márton', host: D.residents[20] }); $('[data-ok]', d).click(); })],
+  ['PORTA', 'Kiléptetés megerősítése', 'Check-out confirmation', P_('visitors', () => checkoutDialog(D.visits[0]))],
+  ['PORTA', 'Lakó adatlapja aktív tiltással', 'Resident details with an active ban', P_('residents', () => { S.f.chip = 'banned'; S.sel = D.residents[3].id; drawTable(); drawDetail(); })],
+  ['PORTA', 'Vendégfogadás tiltása', 'Set a visitor ban', P_('residents', () => banDialog(D.residents[6]))],
+  ['PORTA', 'Vezérlés: normál működés', 'Control: normal', P_('control')],
+  ['PORTA', 'Vezérlés: állandó nyitás és tiltott olvasó', 'Control: held open, reader disabled', () => { D.doors.hold[1] = true; D.doors.dis[3] = true; P_('control')(); }],
+  ['PORTA', 'Vezérlés: kikapcsolt vezérlő', 'Control: controller switched off', () => { D.controllers[1].enabled = false; P_('control')(); }],
+  ['PORTA', 'A COM1 port nem elérhető', 'COM1 unavailable', () => { S.com1 = true; P_('control', () => ACT.gopen(1))(); }],
+  ['PORTA', 'Élő események: elutasítások', 'Live events: refusals', () => { [13, 14, 16, 41, 'unknown'].forEach((c) => pushEvent(0, true, c)); P_('live', () => { S.f.chip = 'refused'; drawTable(); })(); }],
+  ['ADMIN', 'Kártyák', 'Cards', A_('cards')],
+  ['ADMIN', 'Kártya beolvasása: sikeres', 'Card read: success', A_('cards', () => cardDialog(null, 'ok'))],
+  ['ADMIN', 'Kártya beolvasása: már regisztrált', 'Card read: already registered', A_('cards', () => cardDialog(null, 'exists'))],
+  ['ADMIN', 'Kártya beolvasása: időtúllépés', 'Card read: timeout', A_('cards', () => cardDialog(null, 'timeout'))],
+  ['ADMIN', 'Használatban lévő kártya törlése', 'Delete a card in use', A_('cards', () => $('[data-ok]', cardDel(D.cards[0])).click())],
+  ['ADMIN', 'Elküldetlen változások', 'Changes not yet sent', () => { setPending(); A_('cards')(); }],
+  ['ADMIN', 'Küldés a vezérlőkre: sikeres', 'Send to controllers: success', () => { setPending(); A_('controllers', () => sendDialog(true))(); }],
+  ['ADMIN', 'Küldés a vezérlőkre: egy hibás', 'Send to controllers: one fails', () => { setPending(); S.failSend = 2; A_('controllers', () => sendDialog(true))(); }],
+  ['ADMIN', 'Excel import: sikeres', 'Excel import: success', A_('cards', () => $('[data-ok]', impDialog('ok')).click())],
+  ['ADMIN', 'Excel import: hibás sor', 'Excel import: bad row', A_('residents', () => $('[data-ok]', impDialog('err')).click())],
+  ['ADMIN', 'Lakó szerkesztése', 'Edit resident', A_('residents', () => resDialog(D.residents[3]))],
+  ['ADMIN', 'Látogatások: csak nyitott', 'Visits: open only', A_('visits', () => { S.f.chip = 'open'; drawTable(); })],
+  ['ADMIN', 'Vendégfogadások mentése időszakra', 'Save visits per host for a period', A_('visits', () => reportDialog())],
+  ['ADMIN', 'Napló: hibák és műveletek', 'Log: failures and actions', A_('log', () => { S.f.chip = 'audit'; drawTable(); })],
+  ['ADMIN', 'Vezérlő nem válaszol', 'Controller offline', () => { D.controllers[1].online = false; A_('controllers')(); }],
+  ['ADMIN', 'Vezérlő kikapcsolása', 'Switch a controller off', A_('controllers', () => ACT.ctrl(2))],
+  ['ADMIN', 'Új felhasználó: rövid jelszó', 'New user: password too short', A_('users', () => { const d = userDialog(null); $('#u-u', d).value = 'uj.portas'; $('#u-n', d).value = 'Új Portás'; $('#u-p', d).value = '1234'; $('[data-ok]', d).click(); })],
+  ['ADMIN', 'Az utolsó ADMIN nem tiltható le', 'The last ADMIN stays active', A_('users', () => { const d = userDialog(D.users[0]); $('#u-a', d).checked = false; $('[data-ok]', d).click(); })],
+  ['ADMIN', 'Beállítások: érvénytelen érték', 'Settings: invalid value', A_('settings', () => { $('#s-log_keep_days').value = '3'; $('#setf button').click(); })],
+];
+function drawPv() { const r = S.role; $('#pv').innerHTML = `<b>${e(t('pv.label'))}</b><span class="grp" role="group">${[['', t('pv.out')], ['PORTA', 'PORTA'], ['ADMIN', 'ADMIN']].map(([k, l]) => `<button data-act="role" data-id="${k}" aria-pressed="${(r || '') === k}">${e(l)}</button>`).join('')}</span><span class="sp"></span><button data-act="scn">${e(t('pv.scn'))} (${SCN.length})</button><button data-act="reset">${e(t('pv.reset'))}</button>`; }
+function drawScn() { let g = ''; $('#scn').innerHTML = `<header><h1>${e(t('pv.scn'))}</h1>${ibtn('scn', 0, 'x', t('common.close'))}</header><label class="ck2" style="margin-top:8px"><input type="checkbox" id="sim" ${S.sim ? 'checked' : ''}>${e(t('pv.sim'))}</label>${SCN.map((s, i) => `${s[0] !== g ? `<h2>${e((g = s[0]) === 'login' ? t('pv.out') : g)}</h2>` : ''}<button class="s" data-act="run" data-id="${i}">${e(s[S.lang === 'hu' ? 1 : 2])}</button>`).join('')}`; $('#sim').onchange = (ev) => { S.sim = ev.target.checked; }; }
+let jump = null;
+function setTime(h, m) { const d = new Date(); OFF = 0; d.setHours(h, m, 0, 0); OFF = d - Date.now(); }
+function reset() { clearTimeout(jump); OFF = 0; clearInterval(jobTimer); jobTimer = null; jobs = {}; evN = 0; const o = S || {}; S = { role: null, user: null, page: '', f: {}, pg: 1, sort: null, sel: null, read: 'ok', lang: o.lang ?? store.get('lang', 'hu'), theme: o.theme ?? store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'), rail: o.rail, dock: o.dock ?? store.get('dock', '1') === '1', sim: o.sim ?? true, com1: false, net: false, offAt: ago(37) }; seed(); syncNights(); }
+reset(); login('PORTA');
+function tick() {
+  if ($('#clock')) $('#clock').textContent = now();
+  const l = syncNights(); if (!l.length || !S.role) return;
+  if (!PAGES[S.page].custom) refresh(); else drawNav();
+  if (l.length < 4) l.forEach((v) => toast(t('night.toast', v))); else toast(t('night.toast', { name: l.length + ' ' + t('nav.visitors').toLowerCase() }));
+}
+setInterval(tick, 5000);
+setInterval(() => { if (S.sim && S.role && !S.com1) { pushEvent(); drawLive(); } }, 6000);
+setInterval(() => { if (S.role === 'PORTA' && S.page === 'visitors' && !$('dialog')) { drawNav(); drawTable(); } }, 30000);
+}
+</script>
+</body>
+</html>
